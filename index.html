@@ -122,21 +122,27 @@
       .empty { color: var(--muted); text-align: center; padding: 26px 10px; }
 
       /* ---------- Player ---------- */
-      #viewPlayer { display: none; }
-      .player-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+      #viewPlayer { display: none; padding-bottom: 176px; }
+      .player-head {
+        position: sticky; top: 0; z-index: 30; background: var(--bg);
+        padding: 4px 0 8px;
+      }
+      .player-top { display: flex; align-items: center; gap: 8px; }
       .player-top .spacer { flex: 1; }
+      .player-titles { min-width: 0; flex: 1 1 auto; }
       .icon-btn {
         min-width: 52px; min-height: 52px; border-radius: var(--radius);
         border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
         font-size: 1.15rem; display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px;
+        flex: 0 0 auto;
       }
-      .player-book { font-size: 0.95rem; color: var(--muted); margin: 2px 0 0; }
-      .player-chapter { font-size: 1.35rem; margin: 2px 0 4px; line-height: 1.3; }
-      .progress-text { font-size: 0.9rem; color: var(--muted); margin: 6px 0 0; }
+      .player-book { font-size: 0.85rem; color: var(--muted); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .player-chapter { font-size: 1.08rem; margin: 1px 0 0; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .progress-text { font-size: 0.82rem; color: var(--muted); margin: 4px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .reader {
         background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-        box-shadow: var(--shadow); padding: 20px 18px 26px; margin-top: 12px;
-        font-family: Georgia, "Times New Roman", serif; font-size: 1.14rem; line-height: 1.85;
+        box-shadow: var(--shadow); padding: 16px 15px 20px; margin-top: 8px;
+        font-family: Georgia, "Times New Roman", serif; font-size: 1.12rem; line-height: 1.8;
       }
       .reader p { margin: 0 0 1em; }
       .reader p:last-child { margin-bottom: 0; }
@@ -146,28 +152,39 @@
       .sent.fav::after { content: " ★"; color: var(--accent); font-size: 0.8em; }
 
       .dock {
-        position: sticky; bottom: 0; margin-top: 14px;
-        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-        box-shadow: var(--shadow); padding: 12px;
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: var(--surface); border-top: 1px solid var(--line);
+        box-shadow: 0 -4px 18px rgba(90, 55, 20, 0.16);
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
       }
+      .dock-inner { max-width: 820px; margin: 0 auto; }
       .dock-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-      .dock-row + .dock-row { margin-top: 10px; }
+      .dock-row + .dock-row { margin-top: 6px; }
       .ctl {
         min-width: 52px; min-height: 52px; border-radius: 12px; border: 1px solid var(--line);
         background: var(--bg); font-size: 1.05rem; padding: 6px 8px; flex: 1 1 0;
         display: inline-flex; align-items: center; justify-content: center;
       }
       .ctl.play {
-        flex: 0 0 72px; height: 72px; min-height: 72px; border-radius: 50%;
-        background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.7rem;
+        flex: 0 0 64px; height: 64px; min-height: 64px; border-radius: 50%;
+        background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.55rem;
       }
+      .ctl.mini {
+        min-width: 0; min-height: 48px; font-size: 0.88rem; font-weight: 600;
+        padding: 4px 6px; border-radius: 10px; white-space: nowrap; overflow: hidden;
+      }
+      .ctl.mini.on { background: var(--surface-2); border-color: var(--accent); color: var(--accent-strong); }
       .ctl:disabled { opacity: 0.45; }
+      .settings-panel { display: none; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 4px; max-height: 46vh; overflow-y: auto; }
+      .settings-panel.open { display: block; }
+      .settings-group { margin-top: 10px; }
       .dock-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.05em; }
       .chips { display: flex; flex-wrap: wrap; gap: 8px; }
       .chip {
         min-height: 52px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line);
         background: var(--bg); font-weight: 600;
       }
+      .dock .chip { min-height: 48px; padding: 6px 13px; }
       .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
       .timer-left { font-weight: 700; color: var(--accent); margin-left: 6px; }
       .voice-row { display: flex; gap: 8px; align-items: stretch; }
@@ -176,6 +193,7 @@
         border: 1px solid var(--line); background: var(--bg); padding: 8px 10px;
       }
       .voice-row .btn { flex: 0 0 auto; }
+      .voice-note { color: var(--muted); font-size: 0.88rem; margin: 8px 0 2px; line-height: 1.55; }
 
       /* ---------- Sheets / modal / toast ---------- */
       .sheet-back {
@@ -290,48 +308,53 @@
 
       <!-- ================= PLAYER ================= -->
       <section id="viewPlayer">
-        <div class="player-top">
-          <button class="icon-btn" id="btnBack" type="button" aria-label="Về thư viện">←</button>
-          <div style="min-width:0">
-            <p class="player-book" id="playerBookTitle"></p>
-            <h2 class="player-chapter" id="playerChapterTitle"></h2>
+        <div class="player-head">
+          <div class="player-top">
+            <button class="icon-btn" id="btnBack" type="button" aria-label="Về thư viện">←</button>
+            <div class="player-titles">
+              <p class="player-book" id="playerBookTitle"></p>
+              <h2 class="player-chapter" id="playerChapterTitle"></h2>
+            </div>
+            <button class="icon-btn" id="btnChapters" type="button" aria-label="Mục lục chương">☰</button>
+            <button class="icon-btn" id="btnPlayerFavs" type="button" aria-label="Câu yêu thích">★</button>
           </div>
-          <div class="spacer"></div>
-          <button class="icon-btn" id="btnChapters" type="button" aria-label="Mục lục chương">☰</button>
-          <button class="icon-btn" id="btnPlayerFavs" type="button" aria-label="Câu yêu thích">★</button>
+          <div class="bar" style="margin-top:6px"><i id="bookProgressBar" style="width:0%"></i></div>
+          <p class="progress-text" id="progressText"></p>
         </div>
-        <div class="bar"><i id="bookProgressBar" style="width:0%"></i></div>
-        <p class="progress-text" id="progressText"></p>
 
         <article class="reader" id="reader"></article>
 
         <div class="dock">
-          <div class="dock-row">
-            <button class="ctl" id="btnBack15" type="button" aria-label="Tua lùi 15 giây">−15s</button>
-            <button class="ctl" id="btnPrevSent" type="button" aria-label="Câu trước">◀◀</button>
-            <button class="ctl play" id="btnPlay" type="button" aria-label="Nghe / tạm dừng">▶</button>
-            <button class="ctl" id="btnNextSent" type="button" aria-label="Câu sau">▶▶</button>
-            <button class="ctl" id="btnFwd15" type="button" aria-label="Tua tiến 15 giây">+15s</button>
-          </div>
-          <div class="dock-row">
-            <button class="ctl" id="btnPrevChapter" type="button">⏮ Chương trước</button>
-            <button class="ctl" id="btnNextChapter" type="button">Chương sau ⏭</button>
-          </div>
-          <div class="dock-row" style="justify-content:flex-start">
-            <button class="btn" id="btnFavCurrent" type="button">☆ Đánh dấu câu đang nghe</button>
-          </div>
-          <div style="margin-top:12px">
-            <p class="dock-label">Tốc độ đọc</p>
-            <div class="chips" id="speedChips"></div>
-          </div>
-          <div style="margin-top:12px">
-            <p class="dock-label">Hẹn giờ tắt <span class="timer-left" id="timerLeft"></span></p>
-            <div class="chips" id="timerChips"></div>
-          </div>
-          <div style="margin-top:12px">
-            <p class="dock-label">Giọng đọc</p>
-            <div class="voice-row">
-              <select id="voiceSelect" aria-label="Chọn giọng đọc"></select>
+          <div class="dock-inner">
+            <div class="dock-row">
+              <button class="ctl" id="btnBack15" type="button" aria-label="Tua lùi 15 giây">−15s</button>
+              <button class="ctl" id="btnPrevSent" type="button" aria-label="Câu trước">◀◀</button>
+              <button class="ctl play" id="btnPlay" type="button" aria-label="Nghe / tạm dừng">▶</button>
+              <button class="ctl" id="btnNextSent" type="button" aria-label="Câu sau">▶▶</button>
+              <button class="ctl" id="btnFwd15" type="button" aria-label="Tua tiến 15 giây">+15s</button>
+            </div>
+            <div class="dock-row">
+              <button class="ctl mini" id="btnPrevChapter" type="button" aria-label="Chương trước">⏮ Trước</button>
+              <button class="ctl mini" id="btnFavCurrent" type="button" aria-label="Đánh dấu câu đang nghe">☆ Lưu câu</button>
+              <button class="ctl mini" id="btnNextChapter" type="button" aria-label="Chương sau">Sau ⏭</button>
+              <button class="ctl mini" id="btnSettings" type="button" aria-label="Cài đặt nghe" aria-expanded="false" aria-controls="settingsPanel">⚙ <span id="settingsSummary">1.25x</span></button>
+            </div>
+            <div class="settings-panel" id="settingsPanel">
+              <div class="settings-group">
+                <p class="dock-label">Tốc độ đọc</p>
+                <div class="chips" id="speedChips"></div>
+              </div>
+              <div class="settings-group">
+                <p class="dock-label">Hẹn giờ tắt <span class="timer-left" id="timerLeft"></span></p>
+                <div class="chips" id="timerChips"></div>
+              </div>
+              <div class="settings-group">
+                <p class="dock-label">Giọng đọc</p>
+                <div class="voice-row">
+                  <select id="voiceSelect" aria-label="Chọn giọng đọc"></select>
+                </div>
+                <p class="voice-note">Giọng đọc lấy sẵn từ máy của Linh nên mỗi máy có một danh sách khác nhau, app không tự thêm giọng mới được. Muốn thêm giọng tiếng Việt: trên Android, Linh vào Cài đặt ▸ Ngôn ngữ / Trợ năng ▸ “Đầu ra văn bản thành giọng nói” (Text-to-speech), chọn công cụ của Google rồi tải giọng tiếng Việt; trên iPhone, vào Cài đặt ▸ Trợ năng ▸ Nội dung được đọc ▸ Giọng nói ▸ Tiếng Việt và tải giọng Linh thích. Tải xong, mở lại app là giọng mới hiện trong danh sách này.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -1700,6 +1723,8 @@ service cloud.firestore {
       dbPutBook(book).catch(() => {});
       $('#viewLibrary').style.display = 'none';
       $('#viewPlayer').style.display = 'block';
+      const sp = $('#settingsPanel');
+      if (sp) { sp.classList.remove('open'); $('#btnSettings').classList.remove('on'); $('#btnSettings').setAttribute('aria-expanded', 'false'); }
       $('#playerBookTitle').textContent = book.title + (book.author ? ' · ' + book.author : '');
       renderChapter();
       buildVoiceOptions();
@@ -1977,7 +2002,9 @@ service cloud.firestore {
       const book = state.current;
       if (!book) return;
       const fav = isFav(book, book.position.ch, book.position.sent);
-      $('#btnFavCurrent').textContent = fav ? '★ Đã đánh dấu câu này' : '☆ Đánh dấu câu đang nghe';
+      const favBtn = $('#btnFavCurrent');
+      favBtn.textContent = fav ? '★ Đã lưu câu' : '☆ Lưu câu';
+      favBtn.classList.toggle('on', fav);
     }
     $('#btnFavCurrent').addEventListener('click', async () => {
       const book = state.current;
@@ -2004,7 +2031,7 @@ service cloud.firestore {
         '<button class="list-item" data-favgo="' + i + '" data-book="' + book.id + '" type="button">' +
         '<span class="t">★ ' + escapeHTML(book.chapters[f.ch] ? book.chapters[f.ch].title : '') + '</span>' +
         '<span class="s">' + escapeHTML(f.text) + '</span></button>'
-      ).join('') : '<p class="empty">Chưa có câu yêu thích nào trong cuốn này. Khi nghe, Linh bấm “Đánh dấu câu đang nghe” để lưu lại nhé.</p>';
+      ).join('') : '<p class="empty">Chưa có câu yêu thích nào trong cuốn này. Khi nghe, Linh bấm “☆ Lưu câu” ở thanh điều khiển để lưu lại nhé.</p>';
       openSheet('favSheet');
     }
     $('#favList').addEventListener('click', async (e) => {
@@ -2022,13 +2049,30 @@ service cloud.firestore {
     $('#btnPlayerFavs').addEventListener('click', () => { if (state.current) showFavorites(state.current.id); });
 
     /* ============================================================
-       Tốc độ, hẹn giờ, giọng đọc
+       Tốc độ, hẹn giờ, giọng đọc — gom trong mục "Cài đặt nghe"
+       thu gọn ở thanh điều khiển; nút mở luôn hiện tốc độ đang
+       chọn (và hẹn giờ nếu đang bật) để khỏi phải mở ra kiểm tra.
        ============================================================ */
+    function updateSettingsSummary() {
+      const el = $('#settingsSummary');
+      if (!el) return;
+      let t = (state.settings.rate || 1.25).toFixed(2).replace(/0$/, '') + 'x';
+      if (state.settings.timerMinutes) t += ' · ⏱' + state.settings.timerMinutes + 'p';
+      el.textContent = t;
+    }
+    $('#btnSettings').addEventListener('click', () => {
+      const panel = $('#settingsPanel');
+      const open = panel.classList.toggle('open');
+      $('#btnSettings').setAttribute('aria-expanded', open ? 'true' : 'false');
+      $('#btnSettings').classList.toggle('on', open);
+    });
+
     const SPEEDS = [1.0, 1.25, 1.5, 1.75, 2.0];
     function renderSpeedChips() {
       $('#speedChips').innerHTML = SPEEDS.map((s) =>
         '<button class="chip' + (Math.abs(s - state.settings.rate) < 0.001 ? ' on' : '') + '" data-speed="' + s + '" type="button">' + s.toFixed(2).replace(/0$/, '') + 'x</button>'
       ).join('');
+      updateSettingsSummary();
     }
     $('#speedChips').addEventListener('click', async (e) => {
       const chip = e.target.closest('[data-speed]');
@@ -2044,6 +2088,7 @@ service cloud.firestore {
       $('#timerChips').innerHTML = TIMERS.map((m) =>
         '<button class="chip' + (m === state.settings.timerMinutes ? ' on' : '') + '" data-timer="' + m + '" type="button">' + (m === 0 ? 'Tắt' : m + ' phút') + '</button>'
       ).join('');
+      updateSettingsSummary();
     }
     function clearSleepTimer() {
       if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
