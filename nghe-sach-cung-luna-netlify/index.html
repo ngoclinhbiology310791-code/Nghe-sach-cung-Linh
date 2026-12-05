@@ -209,6 +209,30 @@
       .pdf-progress { margin-top: 14px; }
       .pdf-progress-text { margin: 0; font-weight: 600; color: var(--accent-strong); font-size: 0.95rem; }
       .hidden { display: none !important; }
+
+      /* ---------- Tài khoản & kho sách ---------- */
+      .account-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 16px; margin-bottom: 20px;
+      }
+      .account-card h3 { margin: 0 0 6px; font-size: 1.08rem; line-height: 1.35; overflow-wrap: anywhere; }
+      .account-note { color: var(--muted); font-size: 0.93rem; margin: 0 0 12px; }
+      .account-note:empty { margin: 0; }
+      .auth-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+      .auth-form label { display: block; font-weight: 600; margin: 12px 0 6px; }
+      .auth-form input {
+        width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+        background: var(--bg); min-height: 52px;
+      }
+      .auth-error { color: var(--danger); margin: 10px 0; font-size: 0.95rem; }
+      .auth-error:empty { display: none; }
+      .auth-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .rules-code {
+        background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+        font-size: 0.82rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0;
+      }
+      .sheet ol { padding-left: 20px; margin: 8px 0; }
+      .sheet ol li { margin-bottom: 6px; }
     </style>
   </head>
   <body>
@@ -217,6 +241,24 @@
       <section id="viewLibrary">
         <div class="topbar">
           <button class="btn gold" id="btnInstall" type="button">📲 Cài App Vào Máy</button>
+        </div>
+
+        <div class="account-card" id="accountCard">
+          <div id="accountSignedOut">
+            <h3>☁️ Kho sách theo tài khoản</h3>
+            <p class="account-note">Đăng nhập để sách, chỗ nghe dở và câu yêu thích tự sao lưu lên kho riêng của Linh — đổi điện thoại hay xoá dữ liệu trình duyệt cũng không mất sách. Chưa đăng nhập thì app vẫn nghe bình thường trên máy này.</p>
+            <button class="btn primary" id="btnOpenAuth" type="button">Đăng nhập / Tạo tài khoản</button>
+            <p class="account-note hidden" id="accountUnavailable" style="margin-top:12px">Hiện chưa tải được phần đăng nhập (có thể do mất mạng). Linh kiểm tra mạng rồi tải lại trang nhé — thư viện trên máy vẫn nghe bình thường.</p>
+          </div>
+          <div id="accountSignedIn" class="hidden">
+            <h3>☁️ Kho sách của <span id="accountEmail"></span></h3>
+            <p class="account-note" id="syncStatus">Đang kiểm tra đồng bộ…</p>
+            <div class="bar hidden" id="syncProgressWrap" style="margin-bottom:12px"><i id="syncProgressBar" style="width:0%"></i></div>
+            <div class="add-actions">
+              <button class="btn" id="btnSyncNow" type="button">🔄 Đồng bộ ngay</button>
+              <button class="btn" id="btnSignOut" type="button">Đăng xuất</button>
+            </div>
+          </div>
         </div>
 
         <div id="continueSlot"></div>
@@ -335,8 +377,57 @@
       </div>
     </div>
 
+    <!-- Auth sheet -->
+    <div class="sheet-back" id="authSheet">
+      <div class="sheet">
+        <h3 id="authTitle">Đăng nhập tài khoản</h3>
+        <div class="auth-tabs">
+          <button class="chip on" id="tabLogin" type="button">Đăng nhập</button>
+          <button class="chip" id="tabRegister" type="button">Tạo tài khoản mới</button>
+        </div>
+        <form class="auth-form" id="authForm">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" autocomplete="email" placeholder="linh@example.com" />
+          <label for="authPassword">Mật khẩu</label>
+          <input type="password" id="authPassword" autocomplete="current-password" placeholder="Ít nhất 6 ký tự" />
+          <p class="auth-error" id="authError"></p>
+          <button class="btn primary" id="btnAuthSubmit" type="submit" style="width:100%">Đăng nhập</button>
+        </form>
+        <div class="auth-links">
+          <button class="btn small" id="btnForgot" type="button">Quên mật khẩu?</button>
+          <button class="btn small" id="btnShowRules" type="button">Lần đầu dùng kho sách?</button>
+        </div>
+        <div class="close-row"><button class="btn" data-close="authSheet" type="button">Đóng</button></div>
+      </div>
+    </div>
+
+    <!-- Firebase setup help sheet -->
+    <div class="sheet-back" id="rulesSheet">
+      <div class="sheet">
+        <h3>Bật kho sách trên Firebase (làm 1 lần)</h3>
+        <p style="margin:0">Kho sách dùng chung dự án Firebase <b>co-cho-be</b> với app cờ vua. Linh làm 3 bước này trong Firebase console nhé:</p>
+        <ol>
+          <li>Mở <b>console.firebase.google.com</b>, chọn dự án <b>co-cho-be</b>.</li>
+          <li>Vào <b>Authentication → Sign-in method</b>, bật <b>Email/Password</b>.</li>
+          <li>Vào <b>Firestore Database</b>, bấm <b>Create database</b> (chế độ production), rồi mở thẻ <b>Rules</b>, dán đoạn rules dưới đây và bấm <b>Publish</b>:</li>
+        </ol>
+        <pre class="rules-code" id="rulesCode">rules_version = '2';
+service cloud.firestore {
+  match /users/{userId}/{document=**} {
+    allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+  }
+}</pre>
+        <button class="btn" id="btnCopyRules" type="button">📋 Sao chép rules</button>
+        <p style="color:var(--muted); margin:12px 0 0">Rules này chỉ cho đúng tài khoản của Linh đọc và ghi sách của mình — người khác đăng nhập tài khoản khác sẽ không thấy sách của Linh.</p>
+        <div class="close-row"><button class="btn" data-close="rulesSheet" type="button">Đóng</button></div>
+      </div>
+    </div>
+
     <div id="toast" role="status"></div>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -522,7 +613,10 @@
     const dbDeleteBook = (id) => idb('books', 'readwrite', (os) => os.delete(id));
     const dbGetSettings = () => idb('settings', 'readonly', (os) => os.get('prefs'))
       .then((s) => s || { key: 'prefs', rate: 1.25, voiceURI: '', timerMinutes: 0 });
-    const dbSaveSettings = (s) => idb('settings', 'readwrite', (os) => os.put(Object.assign({ key: 'prefs' }, s)));
+    const dbSaveSettings = (s) => {
+      s.updatedAt = Date.now(); // dấu thời gian để đồng bộ cài đặt giữa các máy
+      return idb('settings', 'readwrite', (os) => os.put(Object.assign({ key: 'prefs' }, s)));
+    };
 
     /* ---------- EPUB ---------- */
     function resolvePath(base, href) {
@@ -917,6 +1011,372 @@
     window.__lunaCore = { splitSentences, detectLang, textToChapters, countSentences, parseEpub, parseDocx, parsePdf };
     </script>
     <script>
+    /*__LUNA_SYNC_CORE_BEGIN__*/
+    (function () {
+      'use strict';
+      /* ============================================================
+         Lõi đồng bộ kho sách theo tài khoản — logic thuần, không
+         chạm DOM/Firebase: chia mảnh nội dung < 800KB, hợp nhất
+         vị trí/yêu thích theo dấu thời gian, engine đồng bộ chạy
+         trên hai "cổng" store (local) và cloud (Firestore) để
+         kiểm thử được bằng bản giả lập.
+         ============================================================ */
+      var MAX_CHUNK_BYTES = 700000; // mỗi document Firestore tối đa 1MB, chừa lề an toàn
+      var COVER_LIMIT = 200000;     // bìa lớn hơn mức này thì không đưa lên kho
+
+      function splitContent(text) {
+        var bytes = new TextEncoder().encode(text);
+        if (bytes.length <= MAX_CHUNK_BYTES) return [text];
+        var dec = new TextDecoder();
+        var pieces = [];
+        var start = 0;
+        while (start < bytes.length) {
+          var end = Math.min(start + MAX_CHUNK_BYTES, bytes.length);
+          // Không cắt giữa một ký tự UTF-8: byte tiếp nối có dạng 10xxxxxx
+          while (end > start && end < bytes.length && (bytes[end] & 0xC0) === 0x80) end--;
+          pieces.push(dec.decode(bytes.subarray(start, end)));
+          start = end;
+        }
+        return pieces;
+      }
+      function joinContent(pieces) { return (pieces || []).join(''); }
+
+      function contentHash(str) {
+        var h = 0x811c9dc5;
+        for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+        return (h >>> 0).toString(16) + ':' + str.length;
+      }
+      function countSentencesIn(chapters) {
+        var n = 0;
+        (chapters || []).forEach(function (ch) {
+          (ch.paragraphs || []).forEach(function (p) { n += p.length; });
+        });
+        return n;
+      }
+      function metaFromBook(book) {
+        var chapters = book.chapters || [];
+        var cover = book.cover || null;
+        if (cover && cover.length > COVER_LIMIT) cover = null;
+        return {
+          title: book.title || '',
+          author: book.author || '',
+          cover: cover,
+          lang: book.lang || 'vi',
+          totalSentences: book.totalSentences || countSentencesIn(chapters),
+          chapterCount: chapters.length || book.chapterCount || 0,
+          addedAt: book.addedAt || 0,
+          updatedAt: book.updatedAt || book.addedAt || 0,
+          lastListenedAt: book.lastListenedAt || 0,
+          contentHash: contentHash(JSON.stringify(chapters)),
+          chunkCount: book.cloud && book.cloud.chunkCount ? book.cloud.chunkCount : 0,
+          position: book.position || { ch: 0, sent: 0 },
+          positionUpdatedAt: book.positionUpdatedAt || 0,
+          favorites: book.favorites || [],
+          favoritesUpdatedAt: book.favoritesUpdatedAt || 0
+        };
+      }
+      function markersOf(uid, meta) {
+        return {
+          uid: uid,
+          hash: meta.contentHash,
+          posAt: meta.positionUpdatedAt || 0,
+          favAt: meta.favoritesUpdatedAt || 0,
+          chunkCount: meta.chunkCount || 0
+        };
+      }
+      // Quyết định khi một cuốn có cả ở máy và trên kho:
+      // 'download' | 'upload' | 'merge' (nội dung giống nhau)
+      function mergeDecision(local, remote) {
+        if (local.needsDownload) return 'download';
+        var localHash = contentHash(JSON.stringify(local.chapters || []));
+        if (localHash === remote.contentHash) return 'merge';
+        var localUpdated = local.updatedAt || local.addedAt || 0;
+        return localUpdated >= (remote.updatedAt || 0) ? 'upload' : 'download';
+      }
+
+      function createEngine(deps) {
+        var store = deps.store;
+        var cloud = deps.cloud;
+        var onStatus = deps.onStatus || function () {};
+        var onProgress = deps.onProgress || function () {};
+        var onSettingsApplied = deps.onSettingsApplied || function () {};
+        var now = deps.now || function () { return Date.now(); };
+
+        function applyRemoteMeta(book, meta) {
+          book.title = meta.title || book.title;
+          book.author = meta.author || '';
+          if (meta.cover) book.cover = meta.cover;
+          book.lang = meta.lang || book.lang || 'vi';
+          book.addedAt = meta.addedAt || book.addedAt || now();
+          book.updatedAt = meta.updatedAt || book.updatedAt || 0;
+          book.lastListenedAt = Math.max(book.lastListenedAt || 0, meta.lastListenedAt || 0);
+          book.position = meta.position || { ch: 0, sent: 0 };
+          book.positionUpdatedAt = meta.positionUpdatedAt || 0;
+          book.favorites = meta.favorites || [];
+          book.favoritesUpdatedAt = meta.favoritesUpdatedAt || 0;
+          book.chapterCount = meta.chapterCount || (book.chapters ? book.chapters.length : 0);
+        }
+
+        async function uploadBook(uid, book) {
+          var content = JSON.stringify(book.chapters || []);
+          var pieces = splitContent(content);
+          var meta = metaFromBook(book);
+          meta.contentHash = contentHash(content);
+          meta.chunkCount = pieces.length;
+          var prevCount = book.cloud && book.cloud.uid === uid ? (book.cloud.chunkCount || 0) : 0;
+          await cloud.putChunks(uid, book.id, pieces, prevCount);
+          await cloud.putMeta(uid, book.id, meta);
+          book.cloud = markersOf(uid, meta);
+          book.needsDownload = false;
+          await store.putBook(book);
+          return meta;
+        }
+
+        async function downloadChapters(uid, id, meta) {
+          var pieces = await cloud.getChunks(uid, id, meta.chunkCount || 0);
+          var chapters = JSON.parse(joinContent(pieces));
+          if (!Array.isArray(chapters)) throw new Error('Nội dung sách trên kho bị lỗi.');
+          return chapters;
+        }
+
+        async function downloadBook(uid, book) {
+          var meta = await cloud.getMeta(uid, book.id);
+          if (!meta) return false;
+          var chapters = await downloadChapters(uid, book.id, meta);
+          applyRemoteMeta(book, meta);
+          book.chapters = chapters;
+          book.totalSentences = countSentencesIn(chapters);
+          book.needsDownload = false;
+          book.cloud = markersOf(uid, meta);
+          await store.putBook(book);
+          return true;
+        }
+
+        async function reconcileBook(uid, book, remote) {
+          var action = mergeDecision(book, remote);
+          if (action === 'download') {
+            var chapters = await downloadChapters(uid, book.id, remote);
+            applyRemoteMeta(book, remote);
+            book.chapters = chapters;
+            book.totalSentences = countSentencesIn(chapters);
+            book.needsDownload = false;
+            book.cloud = markersOf(uid, remote);
+            await store.putBook(book);
+            return 'download';
+          }
+          if (action === 'upload') { await uploadBook(uid, book); return 'upload'; }
+          // 'merge': nội dung hai bên giống nhau — vị trí/yêu thích bên mới hơn thắng
+          var hadMarkers = !!(book.cloud && book.cloud.uid === uid);
+          var dirtyLocal = false;
+          if ((remote.positionUpdatedAt || 0) > (book.positionUpdatedAt || 0)) {
+            book.position = remote.position || { ch: 0, sent: 0 };
+            book.positionUpdatedAt = remote.positionUpdatedAt || 0;
+            dirtyLocal = true;
+          }
+          if ((remote.favoritesUpdatedAt || 0) > (book.favoritesUpdatedAt || 0)) {
+            book.favorites = remote.favorites || [];
+            book.favoritesUpdatedAt = remote.favoritesUpdatedAt || 0;
+            dirtyLocal = true;
+          }
+          if ((remote.lastListenedAt || 0) > (book.lastListenedAt || 0)) {
+            book.lastListenedAt = remote.lastListenedAt;
+            dirtyLocal = true;
+          }
+          var needMeta = (book.positionUpdatedAt || 0) > (remote.positionUpdatedAt || 0) ||
+            (book.favoritesUpdatedAt || 0) > (remote.favoritesUpdatedAt || 0) ||
+            (book.lastListenedAt || 0) > (remote.lastListenedAt || 0);
+          if (needMeta) {
+            var meta = metaFromBook(book);
+            meta.contentHash = remote.contentHash;
+            meta.chunkCount = remote.chunkCount || 0;
+            await cloud.putMeta(uid, book.id, meta);
+          }
+          book.cloud = markersOf(uid, {
+            contentHash: remote.contentHash,
+            chunkCount: remote.chunkCount || 0,
+            positionUpdatedAt: book.positionUpdatedAt || 0,
+            favoritesUpdatedAt: book.favoritesUpdatedAt || 0
+          });
+          book.needsDownload = false;
+          if (dirtyLocal || needMeta || !hadMarkers) await store.putBook(book);
+          return 'merge';
+        }
+
+        async function processPendingDeletes(uid, syncState) {
+          var pend = (syncState.pendingDeletes || []).slice();
+          var remain = [];
+          for (var i = 0; i < pend.length; i++) {
+            try { await cloud.deleteBook(uid, pend[i]); }
+            catch (e) { remain.push(pend[i]); }
+          }
+          syncState.pendingDeletes = remain;
+          await store.putSyncState(syncState);
+        }
+
+        async function syncSettings(uid) {
+          var local = (await store.getPrefs()) || {};
+          var remote = await cloud.getPrefs(uid);
+          var localAt = local.updatedAt || 0;
+          var remoteAt = (remote && remote.updatedAt) || 0;
+          if (remote && remoteAt > localAt) {
+            var applied = {
+              rate: remote.rate || 1.25,
+              voiceURI: remote.voiceURI || '',
+              timerMinutes: remote.timerMinutes || 0,
+              updatedAt: remoteAt
+            };
+            await store.putPrefs(applied);
+            onSettingsApplied(applied);
+          } else if (localAt > remoteAt) {
+            await cloud.putPrefs(uid, {
+              rate: local.rate || 1.25,
+              voiceURI: local.voiceURI || '',
+              timerMinutes: local.timerMinutes || 0,
+              updatedAt: localAt
+            });
+          }
+        }
+
+        async function syncAll(uid) {
+          onStatus('Đang đồng bộ thư viện…');
+          var syncState = (await store.getSyncState()) || { pendingDeletes: [], lastSyncAt: 0 };
+          await processPendingDeletes(uid, syncState);
+          var remoteMetas = await cloud.listMeta(uid);
+          var remoteMap = {};
+          remoteMetas.forEach(function (m) { remoteMap[m.id] = m; });
+          var locals = await store.listBooks();
+          var totalSteps = Math.max(locals.length + remoteMetas.length, 1);
+          var doneSteps = 0;
+          for (var i = 0; i < locals.length; i++) {
+            var book = locals[i];
+            var remote = remoteMap[book.id];
+            if (remote) delete remoteMap[book.id];
+            if (!remote) {
+              if (book.cloud && book.cloud.uid === uid) {
+                await store.removeBook(book.id); // cuốn này đã bị xoá ở máy khác
+              } else if (!book.needsDownload) {
+                onStatus('Đang tải sách lên kho: ' + (book.title || 'sách chưa đặt tên'));
+                await uploadBook(uid, book);
+              }
+            } else {
+              await reconcileBook(uid, book, remote);
+            }
+            doneSteps++; onProgress(doneSteps, totalSteps);
+          }
+          // Sách chỉ có trên kho: tạo bản ghi local rồi tải nội dung nền
+          var remoteOnly = Object.keys(remoteMap).map(function (k) { return remoteMap[k]; });
+          var stubs = [];
+          for (var j = 0; j < remoteOnly.length; j++) {
+            var meta = remoteOnly[j];
+            var stub = {
+              id: meta.id,
+              title: meta.title || 'Sách chưa đặt tên',
+              author: meta.author || '',
+              cover: meta.cover || null,
+              chapters: [],
+              chapterCount: meta.chapterCount || 0,
+              totalSentences: meta.totalSentences || 0,
+              lang: meta.lang || 'vi',
+              addedAt: meta.addedAt || now(),
+              lastListenedAt: meta.lastListenedAt || 0,
+              updatedAt: meta.updatedAt || 0,
+              position: meta.position || { ch: 0, sent: 0 },
+              positionUpdatedAt: meta.positionUpdatedAt || 0,
+              favorites: meta.favorites || [],
+              favoritesUpdatedAt: meta.favoritesUpdatedAt || 0,
+              needsDownload: true,
+              cloud: markersOf(uid, meta)
+            };
+            await store.putBook(stub);
+            stubs.push(meta);
+          }
+          for (var k = 0; k < stubs.length; k++) {
+            onStatus('Đang tải sách từ kho về máy: ' + (stubs[k].title || 'sách'));
+            try {
+              var chapters = await downloadChapters(uid, stubs[k].id, stubs[k]);
+              var fresh = await store.getBook(stubs[k].id);
+              if (fresh) {
+                fresh.chapters = chapters;
+                fresh.totalSentences = countSentencesIn(chapters);
+                fresh.needsDownload = false;
+                await store.putBook(fresh);
+              }
+            } catch (e) { /* tải nền lỗi thì giữ bản ghi, mở sách sẽ tải lại */ }
+            doneSteps++; onProgress(doneSteps, totalSteps);
+          }
+          await syncSettings(uid);
+          syncState.lastSyncAt = now();
+          await store.putSyncState(syncState);
+          onProgress(1, 1);
+          return syncState.lastSyncAt;
+        }
+
+        async function pushDirty(uid) {
+          var syncState = (await store.getSyncState()) || { pendingDeletes: [], lastSyncAt: 0 };
+          await processPendingDeletes(uid, syncState);
+          var locals = await store.listBooks();
+          for (var i = 0; i < locals.length; i++) {
+            var book = locals[i];
+            if (book.needsDownload) continue;
+            var markers = book.cloud;
+            if (!markers || markers.uid !== uid) { await uploadBook(uid, book); continue; }
+            var hash = contentHash(JSON.stringify(book.chapters || []));
+            if (hash !== markers.hash) { await uploadBook(uid, book); continue; }
+            if ((book.positionUpdatedAt || 0) > (markers.posAt || 0) ||
+                (book.favoritesUpdatedAt || 0) > (markers.favAt || 0)) {
+              var meta = metaFromBook(book);
+              meta.contentHash = markers.hash;
+              meta.chunkCount = markers.chunkCount || 0;
+              await cloud.putMeta(uid, book.id, meta);
+              book.cloud = markersOf(uid, meta);
+              await store.putBook(book);
+            }
+          }
+          await syncSettings(uid);
+          syncState.lastSyncAt = now();
+          await store.putSyncState(syncState);
+          return syncState.lastSyncAt;
+        }
+
+        async function pushBook(uid, bookId) {
+          var book = await store.getBook(bookId);
+          if (!book || book.needsDownload) return false;
+          await uploadBook(uid, book);
+          return true;
+        }
+
+        async function queueDelete(uid, bookId) {
+          var syncState = (await store.getSyncState()) || { pendingDeletes: [], lastSyncAt: 0 };
+          syncState.pendingDeletes = syncState.pendingDeletes || [];
+          if (syncState.pendingDeletes.indexOf(bookId) === -1) syncState.pendingDeletes.push(bookId);
+          await store.putSyncState(syncState);
+          if (uid) await processPendingDeletes(uid, syncState);
+        }
+
+        return {
+          syncAll: syncAll,
+          pushDirty: pushDirty,
+          pushBook: pushBook,
+          queueDelete: queueDelete,
+          downloadBook: downloadBook
+        };
+      }
+
+      window.__lunaSync = {
+        MAX_CHUNK_BYTES: MAX_CHUNK_BYTES,
+        splitContent: splitContent,
+        joinContent: joinContent,
+        contentHash: contentHash,
+        countSentencesIn: countSentencesIn,
+        metaFromBook: metaFromBook,
+        markersOf: markersOf,
+        mergeDecision: mergeDecision,
+        createEngine: createEngine
+      };
+    })();
+    /*__LUNA_SYNC_CORE_END__*/
+    </script>
+    <script>
     'use strict';
     /* ============================================================
        Truyện mẫu gốc do Luna viết để nghe thử ngay.
@@ -1039,7 +1499,8 @@
           '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
           '<p class="meta">Đã nghe ' + pct + '%' +
           (b.lastListenedAt ? ' · Nghe gần nhất: ' + fmtDate(b.lastListenedAt) : ' · Chưa nghe') +
-          ' · ' + b.chapters.length + ' chương</p>' +
+          ' · ' + (b.chapterCount || b.chapters.length) + ' chương' +
+          (b.needsDownload ? ' · Chưa tải nội dung — bấm Nghe để tải về máy' : (b.cloud ? ' · ☁️ Đã sao lưu' : '')) + '</p>' +
           '<div class="book-actions">' +
           '<button class="btn primary small" data-listen="' + b.id + '" type="button">▶ Nghe</button>' +
           '<button class="btn small" data-favs="' + b.id + '" type="button">★ Yêu thích (' + favCount + ')</button>' +
@@ -1077,6 +1538,7 @@
       if (state.current && state.current.id === id) { stopPlayback(); backToLibrary(); }
       await dbDeleteBook(id);
       await refreshBooks();
+      if (typeof lunaBookDeleted === 'function') lunaBookDeleted(id);
       toast('Đã xoá sách khỏi thư viện.');
     });
 
@@ -1099,10 +1561,14 @@
         addedAt: Date.now(),
         lastListenedAt: 0,
         position: { ch: 0, sent: 0 },
-        favorites: []
+        favorites: [],
+        updatedAt: Date.now(),
+        positionUpdatedAt: Date.now(),
+        favoritesUpdatedAt: Date.now()
       };
       await dbPutBook(book);
       await refreshBooks();
+      if (typeof lunaBookAdded === 'function') lunaBookAdded(book);
       return book;
     }
 
@@ -1217,6 +1683,11 @@
     async function openBook(id, jump) {
       const book = state.books.find((b) => b.id === id);
       if (!book) { toast('Không tìm thấy sách này nữa.'); return; }
+      if (book.needsDownload) {
+        if (typeof lunaEnsureContent !== 'function') { toast('Sách này chưa tải nội dung về máy.'); return; }
+        const okDl = await lunaEnsureContent(book);
+        if (!okDl) return;
+      }
       stopPlayback();
       state.current = book;
       state.offsets = computeOffsets(book);
@@ -1303,7 +1774,9 @@
       if (!force && now - lastSave < 3000) return;
       lastSave = now;
       book.lastListenedAt = now;
+      book.positionUpdatedAt = now;
       dbPutBook(book).catch(() => {});
+      if (typeof lunaScheduleSync === 'function') lunaScheduleSync();
     }
     document.addEventListener('visibilitychange', () => { if (document.hidden) savePosition(true); });
     window.addEventListener('pagehide', () => savePosition(true));
@@ -1517,7 +1990,9 @@
         book.favorites.push({ ch, sent, text: state.flat[sent] || '' });
         toast('Đã lưu câu này vào mục yêu thích ★');
       }
+      book.favoritesUpdatedAt = Date.now();
       await dbPutBook(book);
+      if (typeof lunaScheduleSync === 'function') lunaScheduleSync();
       renderChapter();
     });
     function showFavorites(bookId) {
@@ -1707,6 +2182,358 @@
       renderTimerChips();
       updateInstallButton();
       if (state.settings.timerMinutes) startSleepTimer(state.settings.timerMinutes);
+    })();
+    </script>
+    <script>
+    'use strict';
+    /* ============================================================
+       Tài khoản & kho sách: Firebase Authentication + Firestore
+       (dự án co-cho-be, dùng chung với app cờ vua — app cờ vua dùng
+       Realtime Database, app sách dùng Auth + Firestore, mọi dữ
+       liệu nằm dưới users/{uid}/). Chưa đăng nhập thì app chạy
+       hoàn toàn bằng IndexedDB như cũ, không tải gì lên.
+       ============================================================ */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD3RN52fIhpnVGdbVyxQzEwESeXUHpnbf0",
+      authDomain: "co-cho-be.firebaseapp.com",
+      databaseURL: "https://co-cho-be-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "co-cho-be",
+      storageBucket: "co-cho-be.firebasestorage.app",
+      messagingSenderId: "55091442597",
+      appId: "1:55091442597:web:7c584a5ec8927f13aeee4c"
+    };
+
+    let accAuth = null;
+    let accDb = null;
+    let accUser = null;
+    let accEngine = null;
+    let accSyncing = false;
+    let accPushTimer = null;
+
+    /* ---------- Cổng local: bọc IndexedDB sẵn có ---------- */
+    const syncStore = {
+      listBooks: () => dbGetAllBooks(),
+      getBook: (id) => idb('books', 'readonly', (os) => os.get(id)),
+      putBook: (b) => dbPutBook(b),
+      removeBook: (id) => dbDeleteBook(id),
+      getPrefs: () => dbGetSettings(),
+      putPrefs: (p) => idb('settings', 'readwrite', (os) => os.put(Object.assign({ key: 'prefs' }, p))),
+      getSyncState: () => idb('settings', 'readonly', (os) => os.get('syncState')).then((s) => s || null),
+      putSyncState: (s) => idb('settings', 'readwrite', (os) => os.put(Object.assign({ key: 'syncState' }, s)))
+    };
+
+    /* ---------- Cổng cloud: Firestore ---------- */
+    function makeCloud() {
+      const booksCol = (uid) => accDb.collection('users').doc(uid).collection('books');
+      const chunksCol = (uid, id) => booksCol(uid).doc(id).collection('chunks');
+      return {
+        async listMeta(uid) {
+          const snap = await booksCol(uid).get();
+          const out = [];
+          snap.forEach((d) => out.push(Object.assign({ id: d.id }, d.data())));
+          return out;
+        },
+        async getMeta(uid, id) {
+          const snap = await booksCol(uid).doc(id).get();
+          return snap.exists ? Object.assign({ id: snap.id }, snap.data()) : null;
+        },
+        async putMeta(uid, id, meta) {
+          const clean = Object.assign({}, meta);
+          delete clean.id;
+          await booksCol(uid).doc(id).set(clean, { merge: true });
+        },
+        async putChunks(uid, id, pieces, prevCount) {
+          const col = chunksCol(uid, id);
+          let batch = accDb.batch();
+          let n = 0;
+          const flush = async () => { if (n) { await batch.commit(); batch = accDb.batch(); n = 0; } };
+          for (let i = 0; i < pieces.length; i++) {
+            batch.set(col.doc(String(i)), { data: pieces[i] });
+            if (++n >= 400) await flush();
+          }
+          for (let i = pieces.length; i < (prevCount || 0); i++) {
+            batch.delete(col.doc(String(i)));
+            if (++n >= 400) await flush();
+          }
+          await flush();
+        },
+        async getChunks(uid, id, count) {
+          const col = chunksCol(uid, id);
+          const out = new Array(count || 0).fill('');
+          await Promise.all(out.map((_, i) =>
+            col.doc(String(i)).get().then((s) => { out[i] = s.exists ? (s.data().data || '') : ''; })
+          ));
+          return out;
+        },
+        async deleteBook(uid, id) {
+          const col = chunksCol(uid, id);
+          const snap = await col.get();
+          let batch = accDb.batch();
+          let n = 0;
+          const flush = async () => { if (n) { await batch.commit(); batch = accDb.batch(); n = 0; } };
+          const docs = [];
+          snap.forEach((d) => docs.push(d));
+          for (const d of docs) { batch.delete(d.ref); if (++n >= 400) await flush(); }
+          await flush();
+          await booksCol(uid).doc(id).delete();
+        },
+        async getPrefs(uid) {
+          const snap = await accDb.collection('users').doc(uid).collection('settings').doc('prefs').get();
+          return snap.exists ? snap.data() : null;
+        },
+        async putPrefs(uid, prefs) {
+          await accDb.collection('users').doc(uid).collection('settings').doc('prefs').set(prefs, { merge: true });
+        }
+      };
+    }
+
+    /* ---------- Trạng thái đồng bộ trên giao diện ---------- */
+    function setSyncStatus(text, frac) {
+      const el = $('#syncStatus');
+      if (el) el.textContent = text;
+      const wrap = $('#syncProgressWrap');
+      const bar = $('#syncProgressBar');
+      if (wrap && bar) {
+        if (typeof frac === 'number' && frac < 1) {
+          wrap.classList.remove('hidden');
+          bar.style.width = Math.round(frac * 100) + '%';
+        } else {
+          wrap.classList.add('hidden');
+          bar.style.width = '0%';
+        }
+      }
+    }
+    async function showLastSyncStatus(prefix) {
+      try {
+        const s = await syncStore.getSyncState();
+        if (s && s.lastSyncAt) setSyncStatus((prefix || 'Đã đồng bộ') + ' lúc ' + fmtDate(s.lastSyncAt) + '.');
+        else setSyncStatus('Đã đăng nhập. Sách sẽ tự sao lưu lên kho của Linh.');
+      } catch (e) { setSyncStatus('Đã đăng nhập.'); }
+    }
+    function syncErrorStatus(err) {
+      const code = (err && err.code) || '';
+      const msg = String((err && err.message) || '');
+      if (code === 'permission-denied' || /permission|insufficient/i.test(msg)) {
+        setSyncStatus('Kho chưa cho phép truy cập — Linh kiểm tra đã bật Firestore và dán Rules trong Firebase console chưa nhé (bấm “Lần đầu dùng kho sách?” ở khung đăng nhập). Sách trên máy vẫn nghe bình thường.');
+      } else if (!navigator.onLine || code === 'unavailable' || /network|offline/i.test(msg)) {
+        setSyncStatus('Chưa đồng bộ được do mất mạng — sách vẫn nghe bình thường, Luna sẽ tự đồng bộ lại khi có mạng.');
+      } else {
+        setSyncStatus('Chưa đồng bộ được (' + (code || 'lỗi lạ') + ') — Linh bấm “Đồng bộ ngay” để thử lại nhé.');
+      }
+    }
+
+    async function runSync(full) {
+      if (!accUser || !accEngine || accSyncing) return;
+      accSyncing = true;
+      try {
+        if (full) await accEngine.syncAll(accUser.uid);
+        else await accEngine.pushDirty(accUser.uid);
+        await refreshBooks();
+        await showLastSyncStatus('Đã đồng bộ');
+      } catch (err) {
+        console.error('Đồng bộ lỗi:', err);
+        syncErrorStatus(err);
+      } finally {
+        accSyncing = false;
+      }
+    }
+
+    /* ---------- Các móc từ lõi app gọi sang ---------- */
+    function lunaScheduleSync() {
+      if (!accUser || !accEngine) return;
+      clearTimeout(accPushTimer);
+      accPushTimer = setTimeout(() => runSync(false), 3000); // gộp các thay đổi gần nhau
+    }
+    function lunaBookAdded(book) {
+      if (!accUser || !accEngine || !book) return;
+      setSyncStatus('Đang tải sách mới lên kho…');
+      accEngine.pushBook(accUser.uid, book.id)
+        .then(() => showLastSyncStatus('Đã đồng bộ'))
+        .catch((err) => { console.error(err); syncErrorStatus(err); });
+    }
+    function lunaBookDeleted(id) {
+      // Ghi hàng đợi xoá kể cả khi chưa đăng nhập: lần đồng bộ tới sẽ xoá trên kho,
+      // tránh sách đã xoá "sống lại" khi đăng nhập ở máy này.
+      const uid = accUser ? accUser.uid : null;
+      if (accEngine) {
+        accEngine.queueDelete(uid, id).catch((e) => console.error(e));
+      } else if (window.__lunaSync) {
+        // Engine chưa sẵn sàng (Firebase chưa tải): tự ghi hàng đợi vào IndexedDB
+        syncStore.getSyncState().then((s) => {
+          const st = s || { pendingDeletes: [], lastSyncAt: 0 };
+          st.pendingDeletes = st.pendingDeletes || [];
+          if (st.pendingDeletes.indexOf(id) === -1) st.pendingDeletes.push(id);
+          return syncStore.putSyncState(st);
+        }).catch(() => {});
+      }
+    }
+    async function lunaEnsureContent(book) {
+      if (!accUser || !accEngine) {
+        toast('Cuốn này đang nằm trên kho tài khoản. Linh đăng nhập để tải nội dung về máy nghe nhé.', 5200);
+        return false;
+      }
+      toast('Đang tải nội dung sách từ kho của Linh…', 3000);
+      try {
+        const ok = await accEngine.downloadBook(accUser.uid, book);
+        if (ok) { await refreshBooks(); return true; }
+      } catch (err) { console.error(err); }
+      toast('Chưa tải được nội dung sách — Linh kiểm tra mạng rồi thử lại nhé.', 5200);
+      return false;
+    }
+
+    /* ---------- Giao diện tài khoản ---------- */
+    function renderAccount() {
+      const out = $('#accountSignedOut');
+      const inn = $('#accountSignedIn');
+      if (!out || !inn) return;
+      if (accUser) {
+        out.classList.add('hidden');
+        inn.classList.remove('hidden');
+        $('#accountEmail').textContent = accUser.email || '';
+      } else {
+        inn.classList.add('hidden');
+        out.classList.remove('hidden');
+      }
+    }
+    function markAccountUnavailable() {
+      const el = $('#accountUnavailable');
+      if (el) el.classList.remove('hidden');
+      const btn = $('#btnOpenAuth');
+      if (btn) btn.disabled = true;
+    }
+
+    let authMode = 'login';
+    function setAuthMode(mode) {
+      authMode = mode;
+      $('#tabLogin').classList.toggle('on', mode === 'login');
+      $('#tabRegister').classList.toggle('on', mode === 'register');
+      $('#authTitle').textContent = mode === 'login' ? 'Đăng nhập tài khoản' : 'Tạo tài khoản mới';
+      $('#btnAuthSubmit').textContent = mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản';
+      $('#authPassword').setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
+      $('#authError').textContent = '';
+    }
+    function authErrorMessage(err) {
+      const code = (err && err.code) || '';
+      switch (code) {
+        case 'auth/invalid-email': return 'Email chưa đúng định dạng, Linh kiểm tra lại nhé.';
+        case 'auth/user-not-found': return 'Email này chưa có tài khoản. Linh bấm thẻ “Tạo tài khoản mới” ở trên để đăng ký nhé.';
+        case 'auth/wrong-password': return 'Mật khẩu chưa đúng, Linh thử lại nhé.';
+        case 'auth/invalid-credential': return 'Email hoặc mật khẩu chưa đúng, Linh kiểm tra lại nhé.';
+        case 'auth/email-already-in-use': return 'Email này đã có tài khoản rồi. Linh bấm thẻ “Đăng nhập” nhé.';
+        case 'auth/weak-password': return 'Mật khẩu hơi ngắn — Linh đặt ít nhất 6 ký tự nhé.';
+        case 'auth/network-request-failed': return 'Mạng đang yếu nên chưa đăng nhập được. Linh kiểm tra kết nối rồi thử lại nhé.';
+        case 'auth/too-many-requests': return 'Linh thử lại hơi nhiều lần, chờ một chút rồi thử lại nhé.';
+        case 'auth/operation-not-allowed': return 'Kho sách chưa được bật trên Firebase (cần bật đăng nhập bằng Email/Mật khẩu). Linh bấm “Lần đầu dùng kho sách?” bên dưới để xem cách bật nhé.';
+        default: return 'Chưa đăng nhập được (' + (code || 'lỗi lạ') + '). Linh thử lại sau ít phút nhé.';
+      }
+    }
+
+    $('#btnOpenAuth').addEventListener('click', () => {
+      if (!accAuth) { toast('Phần đăng nhập chưa tải xong — Linh kiểm tra mạng rồi tải lại trang nhé.', 4600); return; }
+      setAuthMode('login');
+      openSheet('authSheet');
+    });
+    $('#tabLogin').addEventListener('click', () => setAuthMode('login'));
+    $('#tabRegister').addEventListener('click', () => setAuthMode('register'));
+    $('#authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!accAuth) return;
+      const email = $('#authEmail').value.trim();
+      const password = $('#authPassword').value;
+      const errEl = $('#authError');
+      errEl.textContent = '';
+      if (!email) { errEl.textContent = 'Linh nhập email trước nhé.'; return; }
+      if (!password) { errEl.textContent = 'Linh nhập mật khẩu trước nhé.'; return; }
+      const btn = $('#btnAuthSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Đang xử lý…';
+      try {
+        if (authMode === 'login') await accAuth.signInWithEmailAndPassword(email, password);
+        else await accAuth.createUserWithEmailAndPassword(email, password);
+        closeSheet('authSheet');
+        $('#authPassword').value = '';
+        toast(authMode === 'login' ? 'Đăng nhập thành công! Luna đồng bộ thư viện cho Linh ngay đây.' : 'Đã tạo tài khoản! Luna đồng bộ thư viện cho Linh ngay đây.', 4200);
+      } catch (err) {
+        console.error(err);
+        errEl.textContent = authErrorMessage(err);
+      } finally {
+        btn.disabled = false;
+        setAuthMode(authMode);
+      }
+    });
+    $('#btnForgot').addEventListener('click', async () => {
+      if (!accAuth) return;
+      const email = $('#authEmail').value.trim();
+      const errEl = $('#authError');
+      if (!email) { errEl.textContent = 'Linh nhập email ở ô trên trước, rồi bấm Quên mật khẩu nhé.'; return; }
+      try {
+        await accAuth.sendPasswordResetEmail(email);
+        errEl.textContent = '';
+        toast('Đã gửi email đặt lại mật khẩu tới ' + email + '. Linh mở hộp thư và bấm link trong email nhé.', 6000);
+      } catch (err) {
+        console.error(err);
+        errEl.textContent = authErrorMessage(err);
+      }
+    });
+    $('#btnShowRules').addEventListener('click', () => { closeSheet('authSheet'); openSheet('rulesSheet'); });
+    $('#btnCopyRules').addEventListener('click', async () => {
+      const text = $('#rulesCode').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Đã sao chép rules. Linh dán vào thẻ Rules trong Firestore nhé.');
+      } catch (e) {
+        toast('Trình duyệt chưa cho sao chép tự động — Linh bôi đen đoạn rules rồi sao chép thủ công nhé.', 4600);
+      }
+    });
+    $('#btnSyncNow').addEventListener('click', () => runSync(true));
+    $('#btnSignOut').addEventListener('click', async () => {
+      if (!accAuth) return;
+      try { await accAuth.signOut(); } catch (e) { console.error(e); }
+      accUser = null;
+      renderAccount();
+      toast('Đã đăng xuất. Sách trên máy này vẫn còn nguyên, chỉ không sao lưu lên kho nữa thôi.');
+    });
+    window.addEventListener('online', () => { if (accUser) runSync(true); });
+
+    /* ---------- Khởi tạo Firebase ---------- */
+    (function initAccount() {
+      if (typeof firebase === 'undefined' || !window.__lunaSync) { markAccountUnavailable(); return; }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        accAuth = firebase.auth();
+        try {
+          const p = accAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+          if (p && p.catch) p.catch(() => {});
+        } catch (e) { /* trình duyệt chặn thì dùng mặc định */ }
+        accDb = firebase.firestore();
+        accEngine = window.__lunaSync.createEngine({
+          store: syncStore,
+          cloud: makeCloud(),
+          onStatus: (text) => setSyncStatus(text),
+          onProgress: (done, total) => setSyncStatus($('#syncStatus') ? $('#syncStatus').textContent : '', total ? done / total : 1),
+          onSettingsApplied: (prefs) => {
+            state.settings.rate = prefs.rate;
+            state.settings.voiceURI = prefs.voiceURI;
+            state.settings.timerMinutes = prefs.timerMinutes;
+            renderSpeedChips();
+            renderTimerChips();
+            buildVoiceOptions();
+            if (prefs.timerMinutes) startSleepTimer(prefs.timerMinutes);
+            else clearSleepTimer();
+          }
+        });
+        accAuth.onAuthStateChanged((user) => {
+          accUser = user || null;
+          renderAccount();
+          if (accUser) {
+            setSyncStatus('Đã đăng nhập. Đang đồng bộ thư viện…');
+            runSync(true);
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init lỗi:', err);
+        markAccountUnavailable();
+      }
     })();
     </script>
   </body>
