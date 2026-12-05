@@ -1,4 +1,4 @@
-const CACHE = 'nghe-sach-cung-luna-v8';
+const CACHE = 'nghe-sach-cung-luna-v10';
 const ASSETS = ['./', './index.html', './manifest.json', './assets/icon-192.png', './assets/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
