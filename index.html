@@ -193,22 +193,6 @@
       .sent .w { border-radius: 3px; }
       .sent .w:hover { background: var(--surface-2); text-decoration: underline dotted var(--accent); }
 
-      /* ---------- Thanh tiến độ chương: chạm / kéo để nhảy vị trí ---------- */
-      .seek { position: relative; height: 30px; margin-top: 2px; cursor: pointer; touch-action: none; }
-      .seek .rail {
-        position: absolute; left: 0; right: 0; top: 50%; height: 8px;
-        transform: translateY(-50%); background: var(--surface-2);
-        border: 1px solid var(--line); border-radius: 99px; overflow: hidden;
-      }
-      .seek .rail > i { display: block; height: 100%; background: var(--accent); width: 0%; }
-      .seek .knob {
-        position: absolute; top: 50%; left: 0%; width: 20px; height: 20px; border-radius: 50%;
-        background: var(--accent); border: 2px solid var(--surface); box-shadow: var(--shadow);
-        transform: translate(-50%, -50%); pointer-events: none;
-      }
-      .seek-preview { display: none; font-size: 0.84rem; color: var(--accent-strong); font-weight: 600; margin: 2px 0 0; line-height: 1.4; }
-      .seek-preview.show { display: block; }
-
       /* ---------- Dấu trang / ghi chú / từ điển ---------- */
       .bm-note { color: var(--ink); font-size: 0.93rem; display: block; margin-top: 3px; background: var(--surface-2); border-radius: 8px; padding: 6px 9px; }
       .bm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -230,7 +214,7 @@
       }
       .dock-inner { max-width: 820px; margin: 0 auto; }
       .dock-row { display: grid; align-items: stretch; gap: 8px; }
-      .dock-row.primary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 76px minmax(0, 1fr) minmax(0, 1fr); }
+      .dock-row.primary { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); }
       .dock-row.tools { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .dock-row + .dock-row { margin-top: 8px; }
       .ctl {
@@ -240,7 +224,7 @@
       }
       .ctl.main { font-size: 1.12rem; font-weight: 700; }
       .ctl.play {
-        width: 76px; height: 76px; min-height: 76px; justify-self: center; border-radius: 50%;
+        width: 84px; height: 84px; min-height: 84px; justify-self: center; border-radius: 50%;
         background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.6rem;
       }
       .ctl.tool {
@@ -253,8 +237,8 @@
       .ctl:disabled { opacity: 0.45; }
       @media (max-width: 380px) {
         .dock-row { gap: 6px; }
-        .dock-row.primary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 68px minmax(0, 1fr) minmax(0, 1fr); }
-        .ctl.play { width: 68px; height: 68px; min-height: 68px; }
+        .dock-row.primary { grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr); }
+        .ctl.play { width: 76px; height: 76px; min-height: 76px; }
         .ctl.tool { font-size: 0.76rem; }
       }
       .bg-notice { font-size: 0.88rem; background: var(--surface-2); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin: 8px 0 0; line-height: 1.5; }
@@ -419,11 +403,6 @@
           </div>
           <div class="bar" style="margin-top:6px"><i id="bookProgressBar" style="width:0%"></i></div>
           <p class="progress-text" id="progressText"></p>
-          <div class="seek" id="chapterSeek" role="slider" aria-label="Tiến độ chương — chạm hoặc kéo để nhảy tới vị trí trong chương" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
-            <div class="rail"><i id="seekFill"></i></div>
-            <span class="knob" id="seekKnob"></span>
-          </div>
-          <p class="seek-preview" id="seekPreview"></p>
           <div class="bg-notice hidden" id="bgStopNotice" role="alert">
             <p><b>🔇 Hình như Chrome đã dừng giọng đọc khi tắt màn hình.</b> Luna đã thử nối lại từ câu đang dở. Thật lòng thì Chrome trên Android vẫn có thể ngắt giọng đọc nền và không trang web nào giữ được 100% — app chỉ hỗ trợ tốt nhất bằng Media Session, luồng âm thanh nền và tự nối lại khi bị ngắt.</p>
             <div class="bg-row">
@@ -439,11 +418,9 @@
         <div class="dock">
           <div class="dock-inner">
             <div class="dock-row primary" aria-label="Điều khiển nghe chính">
-              <button class="ctl main" id="btnBack15" type="button" aria-label="Tua lùi 15 giây">−15s</button>
               <button class="ctl main" id="btnPrevSent" type="button" aria-label="Câu trước">◀◀</button>
               <button class="ctl play" id="btnPlay" type="button" aria-label="Nghe / tạm dừng">▶</button>
               <button class="ctl main" id="btnNextSent" type="button" aria-label="Câu sau">▶▶</button>
-              <button class="ctl main" id="btnFwd15" type="button" aria-label="Tua tiến 15 giây">+15s</button>
             </div>
             <div class="dock-row tools" aria-label="Công cụ nghe">
               <button class="ctl tool" id="btnSpeed" type="button" aria-label="Đổi tốc độ đọc — hiện tại 1.25x"><span class="tool-icon" aria-hidden="true">⏩</span><span id="speedLabel">1.25x</span></button>
@@ -2120,7 +2097,7 @@ service cloud.firestore {
       timerEndsAt: 0,
       stopAfterSentence: false,
       stopAtChapterEnd: false,
-      seeking: false,
+      voiceRetry: 0,
       nightMode: 'system',
       role: { on: false, a: '', b: '' },
       roleWarned: false,
@@ -2589,19 +2566,6 @@ service cloud.firestore {
         'Câu ' + (book.position.sent + 1) + '/' + state.flat.length +
         ' · Chương ' + (chIdx + 1) + '/' + book.chapters.length +
         ' · Đã nghe ' + pct + '% cuốn sách';
-      if (!state.seeking) {
-        const len = state.flat.length;
-        const ratio = len > 1 ? book.position.sent / (len - 1) : (len === 1 ? 1 : 0);
-        const fill = $('#seekFill');
-        const knob = $('#seekKnob');
-        if (fill) fill.style.width = (ratio * 100) + '%';
-        if (knob) knob.style.left = (ratio * 100) + '%';
-        const seek = $('#chapterSeek');
-        if (seek) {
-          seek.setAttribute('aria-valuemax', String(Math.max(len, 1)));
-          seek.setAttribute('aria-valuenow', String(book.position.sent + 1));
-        }
-      }
     }
     $('#reader').addEventListener('click', (e) => {
       // Sách tiếng Anh: chạm trúng một từ thì tra từ điển nhanh, không nhảy câu
@@ -2809,8 +2773,10 @@ service cloud.firestore {
       set('pause', () => { state.userStopped = true; stopPlayback(); savePosition(true); });
       set('previoustrack', () => { if (state.current) gotoSentence(state.current.position.sent - 1); });
       set('nexttrack', () => { if (state.current) gotoSentence(state.current.position.sent + 1); });
-      set('seekbackward', () => { if (state.current) skip15(-1); });
-      set('seekforward', () => { if (state.current) skip15(1); });
+      // App không còn tính năng tua: gỡ hẳn hai nút tua trên màn hình
+      // khoá / tai nghe để máy không tự nhảy vị trí khi bấm nhầm.
+      try { navigator.mediaSession.setActionHandler('seekbackward', null); } catch (e) { /* bỏ qua */ }
+      try { navigator.mediaSession.setActionHandler('seekforward', null); } catch (e) { /* bỏ qua */ }
     }
     function updateMediaSession() {
       if (!('mediaSession' in navigator)) return;
@@ -2944,7 +2910,7 @@ service cloud.firestore {
         indices.push(i); offsets.push(acc); parts.push(nt);
         acc += nt.length + 1;
       }
-      return { start: startIdx, end, indices, offsets, text: parts.join(' '), ended: false, gotBoundary: false, timers: [] };
+      return { start: startIdx, end, indices, offsets, text: parts.join(' '), ended: false, started: false, gotBoundary: false, timers: [] };
     }
 
     function clearHlTimers() {
@@ -3010,6 +2976,8 @@ service cloud.firestore {
       synth.speak(u);
     }
     function onChunkStart(chunk, seq) {
+      chunk.started = true;   // lượt này đã thật sự phát ra tiếng
+      state.voiceRetry = 0;   // giọng đọc đang chạy tốt: xoá số lần thử lại
       state.qActive = chunk;
       noteSpeechProgress();
       advanceHighlight(chunk.start, seq, true);
@@ -3080,7 +3048,39 @@ service cloud.firestore {
         toast('Đã hết giờ hẹn, Luna dừng đọc tại đây nhé. Chúc Linh thư giãn!');
         return;
       }
-      if (book.position.sent < chunk.end) book.position.sent = chunk.end;
+      if (!chunk.started) {
+        /* Lượt này CHƯA từng phát ra tiếng (không hề có onstart) mà đã
+           báo kết thúc / lỗi: giọng đọc của máy đã bỏ lượt xếp hàng.
+           TUYỆT ĐỐI không được tiến vị trí ở đây. Code cũ cộng vị trí
+           theo chunk.end cho mọi lượt kết thúc, nên một loạt lượt bị
+           bỏ nối tiếp nhau (Chrome Android hay bỏ các lượt xếp sẵn
+           trong hàng đợi) kéo vị trí chạy thẳng tới câu cuối của
+           chương ngay khi vừa bấm Nghe — đó là lỗi Linh gặp.
+           Cách xử lý đúng: xếp lại từ đúng câu đang dở, tối đa 2 lần;
+           vẫn bị bỏ thì dừng hẳn tại câu hiện tại để Linh bấm Nghe
+           lại, vị trí nghe dở giữ nguyên không nhảy đi đâu. */
+        if (state.voiceRetry < 2) {
+          state.voiceRetry++;
+          const retrySeq = ++state.speakSeq;
+          resetQueue();
+          if (synth) synth.cancel();
+          speakCurrent(retrySeq);
+        } else {
+          stopPlayback();
+          savePosition(true);
+          toast('Giọng đọc trên máy vừa bị ngắt giữa chừng nên Luna dừng ngay tại câu đang nghe dở — Linh bấm Nghe để đọc tiếp đúng câu này nhé.', 5200);
+        }
+        return;
+      }
+      /* Chỉ lượt đã thật sự được đọc mới được tiến vị trí, và vị trí
+         không bao giờ vượt quá câu cuối của chương. Code cũ có thể
+         lưu vị trí thành flat.length (một "câu ma" ngay sau câu
+         cuối); giá trị đó khi mở lại sách bị kẹp thành đúng câu
+         cuối, khiến truyện cứ như nhảy về câu cuối chương. */
+      if (book.position.sent < chunk.end) {
+        book.position.sent = Math.min(chunk.end, Math.max(state.flat.length - 1, 0));
+      }
+      markCurrent(false);
       savePosition();
       fillQueue(seq);
       if (state.qPending === 0 && state.qNext >= state.qRangeEnd) finishRange(seq);
@@ -3088,7 +3088,11 @@ service cloud.firestore {
     function finishRange(seq) {
       const book = state.current;
       if (!book || seq !== state.speakSeq) return;
-      if (book.position.sent >= state.flat.length) advanceChapterOrStop(seq);
+      /* Hàng đợi đã đọc hết tới cuối phạm vi (cuối chương) thì chuyển
+         chương / dừng. Nhận diện bằng trạng thái hàng đợi chứ không
+         dựa vào position.sent >= flat.length nữa — vị trí nghe dở
+         giờ luôn nằm trong chương, không còn giá trị "sau câu cuối". */
+      advanceChapterOrStop(seq);
     }
     /* Cho phép kiểm thử logic đọc mượt + nghe nền từ bên ngoài */
     window.__lunaSpeech = {
@@ -3104,6 +3108,14 @@ service cloud.firestore {
       if (!book) return;
       if (!synth) { toast('Thiết bị này chưa hỗ trợ giọng đọc. Linh thử mở bằng Chrome nhé.'); return; }
       closeSettingsPanel(); // bắt đầu phát thì tự thu gọn mục cài đặt cho thoáng chữ
+      /* Kẹp vị trí vào trong chương trước khi phát: dữ liệu vị trí do
+         bản app cũ lưu có thể đang nằm ngay sau câu cuối (lỗi cũ);
+         không kẹp thì lần bấm Nghe này bị hiểu là đã hết chương và
+         truyện nhảy về câu cuối. Kẹp xong là nghe tiếp đúng câu dở. */
+      if (state.flat.length) {
+        book.position.sent = Math.min(Math.max(book.position.sent || 0, 0), state.flat.length - 1);
+      }
+      state.voiceRetry = 0;
       const seq = ++state.speakSeq;
       resetQueue();
       synth.cancel();
@@ -3206,54 +3218,6 @@ service cloud.firestore {
     $('#btnPrevSent').addEventListener('click', () => gotoSentence(state.current.position.sent - 1));
     $('#btnNextSent').addEventListener('click', () => gotoSentence(state.current.position.sent + 1));
 
-    /* Tua ±15 giây: ước lượng theo số ký tự đọc trong 15 giây */
-    function skip15(dir) {
-      const book = state.current;
-      if (!book) return;
-      const rate = state.settings.rate || 1.25;
-      let remain = 15 * 14 * rate; // ~14 ký tự/giây ở tốc độ 1.0
-      let ch = book.position.ch;
-      let i = book.position.sent;
-      let flat = state.flat;
-      if (dir > 0) {
-        while (true) {
-          remain -= (flat[i] || '').length + 1;
-          if (remain <= 0) break;
-          i++;
-          if (i >= flat.length) {
-            if (ch >= book.chapters.length - 1) { i = flat.length - 1; break; }
-            ch++; flat = flatOf(book, ch); i = 0;
-          }
-        }
-      } else {
-        while (true) {
-          remain -= (flat[i] || '').length + 1;
-          if (remain <= 0) break;
-          i--;
-          if (i < 0) {
-            if (ch <= 0) { i = 0; break; }
-            ch--; flat = flatOf(book, ch); i = flat.length - 1;
-          }
-        }
-      }
-      const wasPlaying = state.playing;
-      stopPlayback();
-      if (ch !== book.position.ch) {
-        book.position.ch = ch;
-        state.flat = flat;
-        book.position.sent = i;
-        renderChapter();
-      } else {
-        book.position.sent = i;
-        markCurrent(true);
-      }
-      updateFavButton();
-      savePosition(true);
-      if (wasPlaying) playFromCurrent();
-    }
-    $('#btnBack15').addEventListener('click', () => skip15(-1));
-    $('#btnFwd15').addEventListener('click', () => skip15(1));
-
     /* ---------- Mục lục chương (chi tiết để tự đọc / nghe tiếp) ---------- */
     $('#btnChapters').addEventListener('click', () => {
       const book = state.current;
@@ -3264,7 +3228,7 @@ service cloud.firestore {
       $('#chapterList').innerHTML = book.chapters.map((ch, i) => {
         const count = chapterSentenceCount(ch);
         const chars = ch.paragraphs.reduce((a, p) => a + p.reduce((x, s) => x + (s ? s.length : 0), 0), 0);
-        const mins = chars / (14 * rate * 60); // ~14 ký tự/giây ở tốc độ 1.0x, cùng ước lượng với nút tua ±15s
+        const mins = chars / (14 * rate * 60); // ~14 ký tự/giây ở tốc độ 1.0x
         let status;
         if (i === pos.ch) {
           status = count
@@ -3966,51 +3930,6 @@ service cloud.firestore {
       speakWord(clean);
     }
     $('#btnDictSpeak').addEventListener('click', () => { if (dictCurrentWord) speakWord(dictCurrentWord); });
-
-    /* ============================================================
-       Thanh tiến độ chương: chạm/kéo để xem trước câu đích,
-       thả ra mới nhảy tới và nghe tiếp từ đó.
-       ============================================================ */
-    const seekEl = $('#chapterSeek');
-    let seekTarget = null;
-    function seekRatioFromEvent(e) {
-      const r = seekEl.getBoundingClientRect();
-      if (!r.width) return 0;
-      return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-    }
-    function seekShowPreview(ratio) {
-      const len = state.flat.length;
-      if (!len) return;
-      seekTarget = Math.round(ratio * (len - 1));
-      $('#seekFill').style.width = (ratio * 100) + '%';
-      $('#seekKnob').style.left = (ratio * 100) + '%';
-      const txt = state.flat[seekTarget] || '';
-      const pv = $('#seekPreview');
-      pv.textContent = 'Câu ' + (seekTarget + 1) + '/' + len + ' — ' + txt.slice(0, 90) + (txt.length > 90 ? '…' : '');
-      pv.classList.add('show');
-    }
-    if (seekEl) {
-      seekEl.addEventListener('pointerdown', (e) => {
-        if (!state.current || !state.flat.length) return;
-        state.seeking = true;
-        seekTarget = null;
-        try { seekEl.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
-        seekShowPreview(seekRatioFromEvent(e));
-        e.preventDefault();
-      });
-      seekEl.addEventListener('pointermove', (e) => { if (state.seeking) seekShowPreview(seekRatioFromEvent(e)); });
-      const seekDone = () => {
-        if (!state.seeking) return;
-        state.seeking = false;
-        $('#seekPreview').classList.remove('show');
-        const t = seekTarget;
-        seekTarget = null;
-        if (t != null && state.current) gotoSentence(t, false);
-        updateProgressUI();
-      };
-      seekEl.addEventListener('pointerup', seekDone);
-      seekEl.addEventListener('pointercancel', seekDone);
-    }
 
     /* ============================================================
        Sao lưu thư viện: xuất file dự phòng / nhập lại khôi phục
