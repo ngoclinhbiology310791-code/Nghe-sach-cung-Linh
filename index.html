@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#8a5a33" />
     <meta name="description" content="Nghe sách của chính bạn: EPUB, DOCX, TXT, PDF, PRC, MOBI đọc thành tiếng, nhớ chỗ nghe dở, tốc độ tới 2.0x." />
     <link rel="manifest" href="manifest.json" />
-    <link rel="icon" type="image/png" href="assets/icon-192.png" />
-    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <link rel="icon" type="image/png" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <title>Nghe Sách Cùng Luna</title>
     <style>
       :root {
@@ -298,6 +298,13 @@
       .pdf-progress { margin-top: 14px; }
       .pdf-progress-text { margin: 0; font-weight: 600; color: var(--accent-strong); font-size: 0.95rem; }
       .hidden { display: none !important; }
+      /* Ô chọn file: ẩn khỏi mắt nhưng KHÔNG display:none — nhiều máy
+         Android/WebView không mở được hộp chọn file cho input bị ẩn hẳn. */
+      .file-input-visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+      label.btn { cursor: pointer; }
+      label.btn.is-busy { opacity: 0.55; pointer-events: none; }
+      .add-card.drop-over { outline: 2px dashed var(--accent); outline-offset: -6px; }
+      .pron-input { width: 100%; min-height: 74px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 9px 11px; resize: vertical; }
 
       /* ---------- Tài khoản & kho sách ---------- */
       .account-card {
@@ -371,13 +378,18 @@
         <div id="continueSlot"></div>
 
         <h2 class="section">Thêm sách mới</h2>
-        <div class="add-card">
+        <div class="add-card" id="addCard">
           <div class="add-actions">
-            <button class="btn primary" id="btnPickFile" type="button">📂 Chọn file sách</button>
+            <label class="btn primary" id="btnPickFile" for="fileInput">📂 Chọn file sách</label>
             <button class="btn" id="btnTogglePaste" type="button">✏️ Dán nội dung</button>
           </div>
-          <input type="file" id="fileInput" class="hidden" accept=".epub,.docx,.txt,.pdf,.prc,.mobi" />
-          <details class="add-note"><summary>Định dạng Luna đọc được: EPUB, PDF, DOCX, TXT, PRC, MOBI</summary><p style="margin:8px 0 0">Luna đọc được file <b>EPUB, PDF, DOCX, TXT, PRC, MOBI</b> (PDF bản có chữ; sách PDF scan ảnh thì chưa đọc được). Khi thêm sách, Luna chia <b>chương và đoạn văn theo đúng sách gốc</b> (mục lục/Heading của file, đoạn văn và lượt hội thoại giữ riêng như bản gốc) rồi báo lại số chương, số đoạn cho Linh. Sách đã có trong thư viện giữ nguyên như cũ — cuốn nào muốn chia lại theo sách gốc thì Linh thêm lại file đó nhé. Riêng file PRC/MOBI có <b>khoá bảo vệ bản quyền (DRM)</b> hoặc dùng kiểu nén HUFF/CDIC hiếm gặp thì Luna chưa mở được và sẽ báo rõ lý do; trường hợp đó Linh chuyển cuốn sách sang EPUB bằng phần mềm Calibre trên máy tính rồi thêm vào là nghe được nhé.</p></details>
+          <!-- accept="*/*" là cố ý: lọc theo đuôi .epub/.mobi khiến Android
+               làm mờ/không cho chọn nhiều file sách tải từ Zalo, Drive,
+               Telegram (máy không nhận ra loại file). Hiện mọi file rồi
+               Luna tự nhận diện định dạng thật bên trong file, kể cả file
+               bị đổi tên hoặc mất đuôi. Chọn được nhiều cuốn một lần. -->
+          <input type="file" id="fileInput" class="file-input-visually-hidden" accept="*/*" multiple />
+          <details class="add-note"><summary>Định dạng Luna đọc được: EPUB, PDF, DOCX, TXT, PRC, MOBI</summary><p style="margin:8px 0 0">Luna đọc được file <b>EPUB, PDF, DOCX, TXT, PRC, MOBI</b> (PDF bản có chữ; sách PDF scan ảnh thì chưa đọc được). Hộp chọn file hiện <b>mọi file</b> trên máy để không cuốn nào bị làm mờ không chọn được, và Luna tự nhận diện định dạng thật bên trong — file bị đổi tên, mất đuôi hay tải qua Zalo/Drive vẫn nạp được. Linh chọn được <b>nhiều cuốn một lần</b>. Khi thêm sách, Luna chia <b>chương và đoạn văn theo đúng sách gốc</b> rồi báo lại số chương, số đoạn. Riêng file PRC/MOBI có <b>khoá bảo vệ bản quyền (DRM)</b> hoặc dùng kiểu nén HUFF/CDIC hiếm gặp thì Luna chưa mở được và sẽ báo rõ lý do; trường hợp đó Linh chuyển cuốn sách sang EPUB bằng phần mềm Calibre trên máy tính rồi thêm vào là nghe được nhé.</p></details>
           <div class="pdf-progress hidden" id="pdfProgress">
             <p class="pdf-progress-text" id="pdfProgressText">Đang đọc file PDF…</p>
             <div class="bar"><i id="pdfProgressBar" style="width:0%"></i></div>
@@ -487,6 +499,11 @@
                   <select id="voiceSelect" aria-label="Chọn giọng đọc"></select>
                 </div>
                 <p class="voice-note">Giọng đọc lấy sẵn từ máy của Linh nên mỗi máy có một danh sách khác nhau, app không tự thêm giọng mới được. Muốn thêm giọng tiếng Việt: trên Android, Linh vào Cài đặt ▸ Ngôn ngữ / Trợ năng ▸ “Đầu ra văn bản thành giọng nói” (Text-to-speech), chọn công cụ của Google rồi tải giọng tiếng Việt; trên iPhone, vào Cài đặt ▸ Trợ năng ▸ Nội dung được đọc ▸ Giọng nói ▸ Tiếng Việt và tải giọng Linh thích. Tải xong, mở lại app là giọng mới hiện trong danh sách này.</p>
+              </div>
+              <div class="settings-group">
+                <p class="dock-label">Tên tiếng Anh trong sách Việt</p>
+                <p class="voice-note">Luna tự phiên âm tên riêng tiếng Anh khi đọc sách tiếng Việt (Sherlock Holmes → Sơ-lốc Hôm, Harry Potter → He-ri Pót-tơ…) để giọng Việt không đọc sai. Tên nào Linh muốn đọc khác đi, ghi mỗi dòng một tên theo mẫu <b>Tên=Cách đọc</b> ở ô dưới — Luna nhớ cho mọi cuốn sách.</p>
+                <textarea class="pron-input" id="pronInput" placeholder="Ví dụ:&#10;Sherlock=Sơ lốc&#10;Watson=Oát sơn" aria-label="Cách đọc riêng cho tên tiếng Anh, mỗi dòng một tên theo mẫu Tên bằng Cách đọc"></textarea>
               </div>
               <div class="settings-group">
                 <p class="dock-label">Đọc theo vai (bài thoại)</p>
@@ -654,8 +671,10 @@ service cloud.firestore {
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <!-- EPUB/DOCX được giải nén bằng bộ đọc ZIP tích hợp sẵn trong app
+         (không phụ thuộc mạng/CDN nên nạp sách được cả khi mất mạng).
+         Chỉ PDF còn cần pdf.js; nếu chưa tải được, app tự tải lại khi
+         Linh chọn file PDF. -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
     'use strict';
@@ -938,6 +957,129 @@ service cloud.firestore {
       return idb('settings', 'readwrite', (os) => os.put(Object.assign({ key: 'prefs' }, s)));
     };
 
+    /* ---------- Bộ đọc ZIP tích hợp (EPUB/DOCX) ----------
+       Trước đây nạp EPUB/DOCX phụ thuộc thư viện JSZip/mammoth tải từ
+       CDN: máy mất mạng, CDN chậm hoặc bản APK mở offline là nạp sách
+       thất bại. Nay app tự đọc ZIP (mục lục trung tâm + giải nén
+       deflate bằng DecompressionStream có sẵn trong Chrome/Android),
+       không cần mạng. Máy quá cũ không có DecompressionStream thì mới
+       tải JSZip/mammoth từ CDN làm dự phòng. */
+    function loadScriptOnce(src, globalName) {
+      if (typeof window[globalName] !== 'undefined') return Promise.resolve(true);
+      return new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => resolve(typeof window[globalName] !== 'undefined');
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+    async function inflateRaw(bytes) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('NO_DECOMPRESS');
+      const formats = ['deflate-raw', 'deflate'];
+      let lastErr = null;
+      for (const fmt of formats) {
+        try {
+          const ds = new DecompressionStream(fmt);
+          const stream = new Blob([bytes]).stream().pipeThrough(ds);
+          return new Uint8Array(await new Response(stream).arrayBuffer());
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error('NO_DECOMPRESS');
+    }
+    // Trả đối tượng giống JSZip tối thiểu: file(path).async('string'|'base64'|'uint8array'), names[]
+    async function openZip(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const dv = new DataView(arrayBuffer);
+      // Tìm End Of Central Directory (quét ngược tối đa 64KB chú thích cuối file)
+      let eocd = -1;
+      const scanFrom = Math.max(0, bytes.length - 65557);
+      for (let i = bytes.length - 22; i >= scanFrom; i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd === -1) throw new Error('BAD_ZIP');
+      const count = dv.getUint16(eocd + 10, true);
+      let p = dv.getUint32(eocd + 16, true);
+      const entries = {};
+      const names = [];
+      const nameDecoder = new TextDecoder('utf-8');
+      for (let n = 0; n < count && p + 46 <= bytes.length; n++) {
+        if (dv.getUint32(p, true) !== 0x02014b50) break;
+        const method = dv.getUint16(p + 10, true);
+        const compSize = dv.getUint32(p + 20, true);
+        const nameLen = dv.getUint16(p + 28, true);
+        const extraLen = dv.getUint16(p + 30, true);
+        const commentLen = dv.getUint16(p + 32, true);
+        const localOff = dv.getUint32(p + 42, true);
+        let name = nameDecoder.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+        name = name.replace(/\\/g, '/').replace(/^\.\//, '');
+        if (name && !name.endsWith('/')) {
+          entries[name] = { method, compSize, localOff };
+          names.push(name);
+        }
+        p += 46 + nameLen + extraLen + commentLen;
+      }
+      if (!names.length) throw new Error('BAD_ZIP');
+      if (typeof DecompressionStream === 'undefined' &&
+          names.some((nm) => entries[nm].method === 8)) throw new Error('NO_DECOMPRESS');
+      const findEntry = (path) => {
+        const clean = String(path || '').replace(/\\/g, '/').replace(/^\//, '');
+        if (entries[clean]) return entries[clean];
+        const lower = clean.toLowerCase();
+        const hit = names.find((nm) => nm.toLowerCase() === lower);
+        return hit ? entries[hit] : null;
+      };
+      const readEntry = async (entry) => {
+        const lo = entry.localOff;
+        if (lo + 30 > bytes.length || dv.getUint32(lo, true) !== 0x04034b50) throw new Error('BAD_ZIP');
+        const nLen = dv.getUint16(lo + 26, true);
+        const eLen = dv.getUint16(lo + 28, true);
+        const start = lo + 30 + nLen + eLen;
+        const comp = bytes.subarray(start, start + entry.compSize);
+        if (entry.method === 0) return comp.slice();
+        if (entry.method === 8) return inflateRaw(comp);
+        throw new Error('ZIP_METHOD_' + entry.method);
+      };
+      return {
+        names,
+        file(path) {
+          const entry = findEntry(path);
+          if (!entry) return null;
+          return {
+            async async(type) {
+              const data = await readEntry(entry);
+              if (type === 'string') return new TextDecoder('utf-8').decode(data);
+              if (type === 'uint8array') return data;
+              if (type === 'base64') {
+                let bin = '';
+                for (let i = 0; i < data.length; i += 32768) {
+                  bin += String.fromCharCode.apply(null, data.subarray(i, i + 32768));
+                }
+                return btoa(bin);
+              }
+              return data;
+            }
+          };
+        }
+      };
+    }
+    async function openZipWithFallback(arrayBuffer) {
+      try {
+        return await openZip(arrayBuffer);
+      } catch (e) {
+        if (e && e.message === 'NO_DECOMPRESS') {
+          const ok = await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', 'JSZip');
+          if (ok) {
+            const z = await JSZip.loadAsync(arrayBuffer);
+            z.names = Object.keys(z.files).filter((nm) => !z.files[nm].dir);
+            return z;
+          }
+          throw new Error('Máy này chưa hỗ trợ giải nén sách và cũng chưa tải được thư viện dự phòng (cần mạng một lần). Linh kết nối mạng rồi chọn lại file nhé.');
+        }
+        throw e;
+      }
+    }
+
     /* ---------- EPUB ---------- */
     function resolvePath(base, href) {
       const clean = decodeURIComponent(String(href).split('#')[0]);
@@ -1021,8 +1163,7 @@ service cloud.firestore {
       return { blocks, headingTitle };
     }
     async function parseEpub(arrayBuffer) {
-      if (typeof JSZip === 'undefined') throw new Error('Thư viện đọc EPUB chưa tải xong, Linh thử lại sau vài giây nhé.');
-      const zip = await JSZip.loadAsync(arrayBuffer);
+      const zip = await openZipWithFallback(arrayBuffer);
       const containerFile = zip.file('META-INF/container.xml');
       if (!containerFile) throw new Error('File này không giống EPUB chuẩn nên Luna chưa đọc được.');
       const containerText = await containerFile.async('string');
@@ -1053,7 +1194,8 @@ service cloud.firestore {
       const spine = [];
       opfDoc.querySelectorAll('spine > itemref').forEach((ref) => {
         const item = manifest[ref.getAttribute('idref')];
-        if (item && /xhtml|html/.test(item.mediaType) && !/nav/.test(item.properties)) {
+        // Một số EPUB đóng gói thiếu media-type: nhận theo đuôi file nữa
+        if (item && (/xhtml|html/.test(item.mediaType) || /\.(xhtml|html?|xml)$/i.test(item.href)) && !/nav/.test(item.properties)) {
           spine.push(resolvePath(opfDir, item.href));
         }
       });
@@ -1172,47 +1314,208 @@ service cloud.firestore {
     }
 
     /* ---------- DOCX ----------
-       Heading đúng cấp như bản gốc: nếu văn bản có Heading 1 thì Heading 1
-       là chương, Heading 2/3 là tiêu đề nhỏ trong chương; nếu không có
-       Heading 1 thì Heading 2 làm chương. Mỗi đoạn <p> là một đoạn gốc. */
+       Đọc thẳng word/document.xml bằng bộ giải nén tích hợp (không chờ
+       thư viện CDN). Heading đúng cấp như bản gốc: nếu văn bản có
+       Heading 1 thì Heading 1 là chương, Heading 2/3 là tiêu đề nhỏ
+       trong chương; nếu không có Heading 1 thì Heading 2 làm chương.
+       Mỗi đoạn w:p là một đoạn gốc; đoạn có đánh số/gạch đầu dòng là
+       mục danh sách. Nhận cả tên kiểu tiếng Việt ("Tiêu đề 1") và kiểu
+       tự đặt dựa trên Heading (basedOn). */
+    function xmlLocal(el) { return (el.localName || el.tagName || '').split(':').pop().toLowerCase(); }
+    function xmlChildren(el, local) {
+      return Array.from(el.childNodes || []).filter((n) => n.nodeType === 1 && xmlLocal(n) === local);
+    }
+    function xmlAttr(el, local) {
+      if (!el || !el.attributes) return '';
+      for (const a of Array.from(el.attributes)) {
+        if ((a.localName || a.name || '').split(':').pop().toLowerCase() === local) return a.value;
+      }
+      return '';
+    }
     async function parseDocx(arrayBuffer, fallbackTitle) {
-      if (typeof mammoth === 'undefined') throw new Error('Thư viện đọc DOCX chưa tải xong, Linh thử lại sau vài giây nhé.');
-      const result = await mammoth.convertToHtml({ arrayBuffer });
-      const doc = new DOMParser().parseFromString(result.value || '', 'text/html');
-      const allEls = Array.from(doc.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote'));
-      const hasH1 = allEls.some((el) => el.tagName.toLowerCase() === 'h1');
-      const hasH2 = allEls.some((el) => el.tagName.toLowerCase() === 'h2');
+      let zip;
+      try {
+        zip = await openZipWithFallback(arrayBuffer);
+      } catch (e) {
+        if (e && e.message === 'BAD_ZIP') throw new Error('File này không giống DOCX chuẩn nên Luna chưa đọc được.');
+        throw e;
+      }
+      const docFile = zip.file('word/document.xml');
+      if (!docFile) throw new Error('File này không giống DOCX chuẩn (thiếu phần nội dung) nên Luna chưa đọc được.');
+      // Bản đồ kiểu đoạn -> cấp tiêu đề (1..6), lần theo basedOn
+      const styleLevel = {};
+      try {
+        const stylesFile = zip.file('word/styles.xml');
+        if (stylesFile) {
+          const stylesDoc = new DOMParser().parseFromString(await stylesFile.async('string'), 'text/xml');
+          const raw = {};
+          Array.from(stylesDoc.getElementsByTagNameNS('*', 'style')).forEach((st) => {
+            const id = xmlAttr(st, 'styleid');
+            if (!id) return;
+            const nameEl = xmlChildren(st, 'name')[0];
+            const basedEl = xmlChildren(st, 'basedon')[0];
+            raw[id] = {
+              name: nameEl ? xmlAttr(nameEl, 'val') : '',
+              basedOn: basedEl ? xmlAttr(basedEl, 'val') : ''
+            };
+          });
+          const levelOfName = (name) => {
+            const m = String(name || '').match(/^(?:heading|tiêu đề|tieu de|title)\s*([1-6])$/i);
+            return m ? parseInt(m[1], 10) : 0;
+          };
+          Object.keys(raw).forEach((id) => {
+            let cur = id, lvl = 0, guard = 0;
+            while (cur && raw[cur] && guard++ < 8) {
+              lvl = levelOfName(raw[cur].name) || levelOfName(cur);
+              if (lvl) break;
+              cur = raw[cur].basedOn;
+            }
+            if (lvl) styleLevel[id] = lvl;
+          });
+        }
+      } catch (e) { /* thiếu styles thì nhận Heading theo tên kiểu trực tiếp */ }
+      const doc = new DOMParser().parseFromString(await docFile.async('string'), 'text/xml');
+      const blocks = [];
+      Array.from(doc.getElementsByTagNameNS('*', 'p')).forEach((para) => {
+        // Chỉ lấy w:p (đoạn văn), bỏ qua thẻ p của namespace khác nếu có
+        if (para.namespaceURI && !/wordprocessingml/.test(para.namespaceURI)) return;
+        const pPr = xmlChildren(para, 'ppr')[0];
+        let tag = 'p';
+        if (pPr) {
+          const styleEl = xmlChildren(pPr, 'pstyle')[0];
+          const styleId = styleEl ? xmlAttr(styleEl, 'val') : '';
+          let lvl = styleLevel[styleId] || 0;
+          if (!lvl) {
+            const m = String(styleId).match(/^(?:heading|tiêuđề|tieude)([1-6])$/i);
+            if (m) lvl = parseInt(m[1], 10);
+          }
+          if (lvl) tag = 'h' + lvl;
+          else if (xmlChildren(pPr, 'numpr').length) tag = 'li';
+        }
+        // Chữ trong đoạn: w:t, xuống dòng w:br, tab w:tab; bỏ chữ đã xoá w:delText
+        let text = '';
+        const walk = (node) => {
+          node.childNodes.forEach((n) => {
+            if (n.nodeType !== 1) return;
+            const local = xmlLocal(n);
+            if (local === 't') text += n.textContent || '';
+            else if (local === 'tab') text += ' ';
+            else if (local === 'br' || local === 'cr') text += '\n';
+            else if (local === 'del' || local === 'deltext' || local === 'instrtext') return;
+            else walk(n);
+          });
+        };
+        walk(para);
+        text.split('\n').forEach((seg) => {
+          const t = seg.replace(/\s+/g, ' ').trim();
+          if (t) blocks.push({ tag, text: t });
+        });
+      });
+      if (!blocks.length) throw new Error('Luna chưa trích được nội dung chữ từ file DOCX này.');
+      const hasH1 = blocks.some((b) => b.tag === 'h1');
+      const hasH2 = blocks.some((b) => b.tag === 'h2');
       const chapterTag = hasH1 ? 'h1' : (hasH2 ? 'h2' : null);
       const entries = [];
       let cur = { title: '', blocks: [] };
       entries.push(cur);
       let firstHeading = '';
-      allEls.forEach((el) => {
-        const tag = el.tagName.toLowerCase();
-        let anc = el.parentElement, nested = false;
-        while (anc) {
-          if (/^(P|LI|BLOCKQUOTE)$/.test(anc.tagName)) { nested = true; break; }
-          anc = anc.parentElement;
+      blocks.forEach((b) => {
+        if (chapterTag && b.tag === chapterTag) {
+          if (!firstHeading) firstHeading = b.text;
+          if (cur.blocks.length) { cur = { title: b.text, blocks: [] }; entries.push(cur); }
+          else cur.title = b.text;
+          return;
         }
-        if (nested) return;
-        elementSegments(el).forEach((text) => {
-          if (chapterTag && tag === chapterTag) {
-            if (!firstHeading) firstHeading = text;
-            if (cur.blocks.length) { cur = { title: text, blocks: [] }; entries.push(cur); }
-            else cur.title = text;
-            return;
-          }
-          cur.blocks.push({ tag, text });
-        });
+        cur.blocks.push(b);
       });
       const chapters = blocksToChapters(entries);
       if (!chapters.length) throw new Error('Luna chưa trích được nội dung chữ từ file DOCX này.');
-      return { title: firstHeading || fallbackTitle || '', author: '', cover: null, chapters };
+      // Tên sách/tác giả từ docProps/core.xml nếu có
+      let coreTitle = '', coreAuthor = '';
+      try {
+        const coreFile = zip.file('docProps/core.xml');
+        if (coreFile) {
+          const coreDoc = new DOMParser().parseFromString(await coreFile.async('string'), 'text/xml');
+          coreDoc.querySelectorAll('*').forEach((el) => {
+            const local = xmlLocal(el);
+            const val = (el.textContent || '').trim();
+            if (!val) return;
+            if (local === 'title' && !coreTitle) coreTitle = val;
+            if (local === 'creator' && !coreAuthor) coreAuthor = val;
+          });
+        }
+      } catch (e) { /* bỏ qua */ }
+      return { title: coreTitle || firstHeading || fallbackTitle || '', author: coreAuthor, cover: null, chapters };
+    }
+
+    /* ---------- Nhận diện định dạng theo nội dung thật ----------
+       File tải từ điện thoại hay bị đổi tên, mất đuôi, thêm đuôi lạ
+       (.epub.txt, tên không đuôi…) nên không tin đuôi file: nhìn dấu
+       hiệu đầu file (PDF/ZIP/MOBI) và, với ZIP, nhìn danh mục bên
+       trong để phân biệt EPUB với DOCX. */
+    async function detectBookFormat(file, arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const ext = ((file && file.name || '').split('.').pop() || '').toLowerCase();
+      const head = (n) => String.fromCharCode.apply(null, bytes.subarray(0, n));
+      if (bytes.length >= 5 && head(5) === '%PDF-') return 'pdf';
+      if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B &&
+          (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07)) {
+        try {
+          const zip = await openZip(arrayBuffer);
+          const lower = zip.names.map((nm) => nm.toLowerCase());
+          if (lower.indexOf('meta-inf/container.xml') !== -1) return 'epub';
+          if (lower.indexOf('word/document.xml') !== -1) return 'docx';
+          if (ext === 'epub') return 'epub';
+          if (ext === 'docx') return 'docx';
+          return 'zip-unknown';
+        } catch (e) {
+          if (e && e.message === 'NO_DECOMPRESS') return ext === 'docx' ? 'docx' : 'epub';
+          return 'zip-unknown';
+        }
+      }
+      if (bytes.length >= 68) {
+        const typeCreator = String.fromCharCode.apply(null, bytes.subarray(60, 68));
+        if (typeCreator.indexOf('BOOKMOBI') === 0 || typeCreator.indexOf('BOOK') === 0) return 'mobi';
+      }
+      if (ext === 'prc' || ext === 'mobi' || ext === 'azw' || ext === 'azw3') return 'mobi';
+      if (ext === 'pdf') return 'pdf';
+      // Văn bản thuần / HTML: ít ký tự điều khiển trong đoạn đầu
+      const sample = bytes.subarray(0, Math.min(bytes.length, 4096));
+      let ctrl = 0;
+      sample.forEach((b) => { if (b < 9 || (b > 13 && b < 32)) ctrl++; });
+      if (sample.length && ctrl / sample.length < 0.02) {
+        const textHead = new TextDecoder('utf-8').decode(sample).trimStart().toLowerCase();
+        if (textHead.startsWith('<!doctype html') || textHead.startsWith('<html') || ext === 'html' || ext === 'htm') return 'html';
+        return 'txt';
+      }
+      return 'unknown';
+    }
+    function parseHtmlBook(html, fallbackTitle) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const title = (doc.title || '').trim();
+      const { blocks } = extractBlocks(doc);
+      if (!blocks.length) throw new Error('Luna chưa trích được nội dung chữ từ file HTML này.');
+      const useH2 = !blocks.some((b) => b.tag === 'h1') && blocks.some((b) => b.tag === 'h2');
+      const chapTag = useH2 ? 'h2' : 'h1';
+      const entries = [];
+      let cur = { title: '', blocks: [] };
+      entries.push(cur);
+      blocks.forEach((b) => {
+        if (b.tag === chapTag) {
+          if (cur.blocks.length || cur.title) { cur = { title: b.text, blocks: [b] }; entries.push(cur); }
+          else { cur.title = b.text; cur.blocks.push(b); }
+          return;
+        }
+        cur.blocks.push(b);
+      });
+      const chapters = blocksToChapters(entries.filter((e) => e.blocks.length));
+      if (!chapters.length) throw new Error('Luna chưa trích được nội dung chữ từ file HTML này.');
+      return { title: title || fallbackTitle || '', author: '', cover: null, chapters };
     }
 
     /* ---------- TXT ---------- */
-    async function readTextFile(file) {
-      const buf = await file.arrayBuffer();
+    async function readTextFile(fileOrBuffer) {
+      const buf = fileOrBuffer && fileOrBuffer.arrayBuffer ? await fileOrBuffer.arrayBuffer() : fileOrBuffer;
       const bytes = new Uint8Array(buf);
       let text;
       if (bytes[0] === 0xFF && bytes[1] === 0xFE) text = new TextDecoder('utf-16le').decode(buf);
@@ -1358,7 +1661,11 @@ service cloud.firestore {
     }
 
     async function parsePdf(arrayBuffer, fallbackTitle, onProgress) {
-      if (typeof pdfjsLib === 'undefined') throw new Error('Thư viện đọc PDF chưa tải xong, Linh thử lại sau vài giây nhé.');
+      if (typeof pdfjsLib === 'undefined') {
+        // Thư viện PDF chưa về (mất mạng lúc mở app): thử tải lại một lần
+        const ok = await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'pdfjsLib');
+        if (!ok) throw new Error('Chưa tải được thư viện đọc PDF — Linh kết nối mạng rồi chọn lại file PDF nhé. Các định dạng EPUB, DOCX, TXT, MOBI thì nạp được cả khi không có mạng.');
+      }
       try { pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; } catch (e) { /* bỏ qua */ }
       let pdf;
       try {
@@ -1702,7 +2009,7 @@ service cloud.firestore {
     }
 
     /* Cho phép kiểm thử từ bên ngoài */
-    window.__lunaCore = { splitSentences, detectLang, textToChapters, countSentences, countParagraphs, parseEpub, parseDocx, parsePdf, parseMobi, palmdocDecompress, pdfItemsToLines, pdfLinesToRawText, stripPdfNoise, blocksToChapters, extractBlocks, isDialogueStart, splitDialogueSegments };
+    window.__lunaCore = { splitSentences, detectLang, textToChapters, countSentences, countParagraphs, parseEpub, parseDocx, parsePdf, parseMobi, palmdocDecompress, pdfItemsToLines, pdfLinesToRawText, stripPdfNoise, blocksToChapters, extractBlocks, isDialogueStart, splitDialogueSegments, openZip, detectBookFormat, parseHtmlBook, readTextFile };
     </script>
     <script>
     /*__LUNA_SYNC_CORE_BEGIN__*/
@@ -2139,6 +2446,7 @@ service cloud.firestore {
       bgLastRequeueAt: 0,
       bgStoppedDetected: false,
       keepAwake: false,
+      pronText: '',
       paraRanges: [],
       voices: [],
       // Đọc mượt: hàng đợi lượt đọc xếp trước + tô sáng trong lượt gộp
@@ -2192,6 +2500,23 @@ service cloud.firestore {
        ============================================================ */
     async function refreshBooks() {
       state.books = (await dbGetAllBooks()) || [];
+      // Vị trí nghe dở bản nhẹ (ghi trong lúc nghe) mới hơn bản trong sách thì dùng bản nhẹ
+      try {
+        const allSettings = await idb('settings', 'readonly', (os) => os.getAll());
+        const posById = {};
+        (allSettings || []).forEach((r) => {
+          if (r && typeof r.key === 'string' && r.key.indexOf('pos:') === 0) posById[r.key.slice(4)] = r;
+        });
+        state.books.forEach((b) => {
+          const r = posById[b.id];
+          if (r && (r.positionUpdatedAt || 0) > (b.positionUpdatedAt || 0)) {
+            b.position = r.position;
+            if (r.furthest) b.furthest = r.furthest;
+            b.lastListenedAt = r.lastListenedAt || b.lastListenedAt;
+            b.positionUpdatedAt = r.positionUpdatedAt;
+          }
+        });
+      } catch (e) { /* chưa có bản ghi vị trí nhẹ thì dùng vị trí trong sách */ }
       state.books.sort((a, b) => (b.lastListenedAt || b.addedAt || 0) - (a.lastListenedAt || a.addedAt || 0));
       renderLibrary();
     }
@@ -2311,64 +2636,118 @@ service cloud.firestore {
       return book;
     }
 
-    function showPdfProgress(page, total) {
-      const box = $('#pdfProgress');
-      box.classList.remove('hidden');
-      if (total > 0) {
-        $('#pdfProgressText').textContent = 'Đang đọc file PDF: trang ' + page + '/' + total + '…';
-        $('#pdfProgressBar').style.width = Math.round((page / total) * 100) + '%';
-      } else {
-        $('#pdfProgressText').textContent = 'Đang mở file PDF…';
-        $('#pdfProgressBar').style.width = '0%';
-      }
-    }
-    function hidePdfProgress() { $('#pdfProgress').classList.add('hidden'); }
 
     let addingFile = false;
-    $('#btnPickFile').addEventListener('click', () => $('#fileInput').click());
-    $('#fileInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
+    function showImportProgress(text, pct) {
+      const box = $('#pdfProgress');
+      box.classList.remove('hidden');
+      $('#pdfProgressText').textContent = text;
+      $('#pdfProgressBar').style.width = (typeof pct === 'number' ? Math.max(0, Math.min(100, pct)) : 0) + '%';
+    }
+    function hideImportProgress() { $('#pdfProgress').classList.add('hidden'); }
+
+    async function importOneFile(file, idx, total) {
+      const label = total > 1 ? ' (' + (idx + 1) + '/' + total + ')' : '';
+      if (!file || !file.size) throw new Error('File “' + (file ? file.name : '') + '” trống rỗng nên Luna chưa nạp được.');
+      if (file.size > 150 * 1024 * 1024) {
+        throw new Error('File “' + file.name + '” nặng hơn 150MB, điện thoại đọc vào bộ nhớ dễ bị treo. Linh chia nhỏ hoặc nén lại cuốn này nhé.');
+      }
+      showImportProgress('Đang đọc “' + file.name + '”' + label + '…', total > 1 ? (idx / total) * 100 : 8);
+      // Nhường một nhịp cho giao diện vẽ thanh tiến độ trước khi đọc file nặng
+      await new Promise((r) => setTimeout(r, 30));
+      const buffer = await file.arrayBuffer();
+      const format = await detectBookFormat(file, buffer);
+      const baseTitle = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      let parsed;
+      if (format === 'epub') {
+        parsed = await parseEpub(buffer);
+      } else if (format === 'docx') {
+        parsed = await parseDocx(buffer, baseTitle);
+      } else if (format === 'pdf') {
+        parsed = await parsePdf(buffer, baseTitle, (page, pages) => {
+          showImportProgress('Đang đọc PDF “' + file.name + '”' + label + ': trang ' + page + '/' + pages + '…',
+            pages > 0 ? ((idx + page / pages) / total) * 100 : 0);
+        });
+      } else if (format === 'mobi') {
+        parsed = parseMobi(buffer, baseTitle);
+      } else if (format === 'html') {
+        parsed = parseHtmlBook(await readTextFile(buffer), baseTitle);
+      } else if (format === 'txt') {
+        const text = await readTextFile(buffer);
+        parsed = { title: baseTitle, author: '', cover: null, chapters: textToChapters(text) };
+      } else if (format === 'zip-unknown') {
+        throw new Error('File “' + file.name + '” là file nén ZIP nhưng bên trong không phải EPUB hay DOCX. Linh giải nén ra rồi chọn file sách bên trong nhé.');
+      } else {
+        throw new Error('Luna chưa nhận ra định dạng của “' + file.name + '”. Linh chọn file EPUB, PDF, DOCX, TXT, PRC hoặc MOBI nhé.');
+      }
+      showImportProgress('Đang lưu “' + (parsed.title || baseTitle) + '” vào thư viện' + label + '…',
+        total > 1 ? ((idx + 0.9) / total) * 100 : 92);
+      return addBook(parsed, baseTitle);
+    }
+
+    async function importFiles(fileList) {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (!files.length) return;
       if (addingFile) { toast('Luna đang đọc file trước, Linh chờ một chút nhé.'); return; }
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
       addingFile = true;
-      $('#btnPickFile').disabled = true;
-      toast('Đang đọc file sách, Linh chờ Luna một chút nhé…', 2500);
+      const pickBtn = $('#btnPickFile');
+      pickBtn.classList.add('is-busy');
+      pickBtn.setAttribute('aria-disabled', 'true');
+      const added = [];
+      const failed = [];
       try {
-        let parsed;
-        if (ext === 'epub') {
-          parsed = await parseEpub(await file.arrayBuffer());
-        } else if (ext === 'docx') {
-          parsed = await parseDocx(await file.arrayBuffer(), file.name.replace(/\.docx$/i, ''));
-        } else if (ext === 'pdf') {
-          showPdfProgress(0, 0);
+        for (let i = 0; i < files.length; i++) {
           try {
-            parsed = await parsePdf(await file.arrayBuffer(), file.name.replace(/\.pdf$/i, ''), showPdfProgress);
-          } finally { hidePdfProgress(); }
-        } else if (ext === 'prc' || ext === 'mobi') {
-          parsed = parseMobi(await file.arrayBuffer(), file.name.replace(/\.(prc|mobi)$/i, ''));
-        } else if (ext === 'txt') {
-          const text = await readTextFile(file);
-          parsed = { title: file.name.replace(/\.txt$/i, ''), author: '', cover: null, chapters: textToChapters(text) };
-        } else {
-          toast('Luna chưa đọc được định dạng .' + ext + '. Linh chọn file EPUB, DOCX, TXT, PDF, PRC hoặc MOBI nhé.', 4600);
-          return;
-        }
-        const book = await addBook(parsed, file.name.replace(/\.[^.]+$/, ''));
-        toast('Đã thêm “' + book.title + '” — Luna đã chia theo sách gốc: ' + book.chapters.length + ' chương, ' + countParagraphs(book.chapters) + ' đoạn, ' + book.totalSentences + ' câu. Bấm Nghe để bắt đầu nhé!', 6000);
-      } catch (err) {
-        console.error(err);
-        if (err && (err.code === 'SCAN_PDF' || err.code === 'MOBI_DRM' || err.code === 'MOBI_HUFF' || err.code === 'MOBI_BAD')) {
-          toast(err.message, 9000);
-        } else {
-          toast('Ôi, Luna chưa đọc được file này: ' + (err && err.message ? err.message : 'file có thể đã hỏng hoặc không đúng định dạng.'), 5600);
+            added.push(await importOneFile(files[i], i, files.length));
+          } catch (err) {
+            console.error(err);
+            if (err && (err.name === 'QuotaExceededError' || /quota/i.test(String(err && err.message)))) {
+              failed.push('Bộ nhớ trình duyệt trên máy đã đầy nên chưa lưu thêm được sách. Linh xoá bớt sách cũ hoặc xuất file dự phòng rồi xoá bớt nhé.');
+            } else {
+              failed.push(err && err.message ? err.message : 'Chưa đọc được “' + files[i].name + '” (file có thể đã hỏng).');
+            }
+          }
         }
       } finally {
         addingFile = false;
-        $('#btnPickFile').disabled = false;
+        pickBtn.classList.remove('is-busy');
+        pickBtn.removeAttribute('aria-disabled');
+        hideImportProgress();
       }
+      if (added.length === 1 && !failed.length) {
+        const book = added[0];
+        toast('Đã thêm “' + book.title + '” — Luna đã chia theo sách gốc: ' + book.chapters.length + ' chương, ' + countParagraphs(book.chapters) + ' đoạn, ' + book.totalSentences + ' câu. Bấm Nghe để bắt đầu nhé!', 6000);
+      } else if (added.length) {
+        toast('Đã thêm ' + added.length + ' cuốn vào thư viện' +
+          (failed.length ? '; ' + failed.length + ' file chưa nạp được: ' + failed[0] : '. Bấm Nghe để bắt đầu nhé!'),
+          failed.length ? 9000 : 5000);
+      } else if (failed.length) {
+        toast(failed[0], 9000);
+      }
+    }
+    $('#fileInput').addEventListener('change', (e) => {
+      const files = e.target.files;
+      const list = files ? Array.from(files) : [];
+      e.target.value = ''; // xoá để lần sau chọn lại đúng file đó vẫn nạp được
+      importFiles(list);
     });
+    // Kéo-thả file vào thẻ thêm sách (máy tính/máy tính bảng)
+    const addCard = $('#addCard');
+    if (addCard) {
+      ['dragenter', 'dragover'].forEach((ev) => addCard.addEventListener(ev, (e) => {
+        e.preventDefault();
+        addCard.classList.add('drop-over');
+      }));
+      ['dragleave', 'drop'].forEach((ev) => addCard.addEventListener(ev, (e) => {
+        e.preventDefault();
+        addCard.classList.remove('drop-over');
+      }));
+      addCard.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          importFiles(e.dataTransfer.files);
+        }
+      });
+    }
 
     $('#btnTogglePaste').addEventListener('click', () => $('#pasteBox').classList.toggle('open'));
     $('#btnAddPaste').addEventListener('click', async () => {
@@ -2609,8 +2988,14 @@ service cloud.firestore {
       playFromCurrent();
     });
 
-    /* ---------- Lưu vị trí ---------- */
+    /* ---------- Lưu vị trí ----------
+       Trong lúc đang nghe chỉ ghi một bản ghi vị trí NHẸ riêng (vài chục
+       byte) thay vì ghi lại toàn bộ cuốn sách (có thể vài MB) mỗi vài
+       giây — ghi sách nặng liên tục làm máy khựng và giọng đọc giật
+       cục theo. Ghi toàn bộ sách chỉ khi dừng/ẩn app (force) hoặc mỗi
+       45 giây để đồng bộ đám mây vẫn nhận vị trí mới. */
     let lastSave = 0;
+    let lastFullSave = 0;
     function savePosition(force) {
       const book = state.current;
       if (!book) return;
@@ -2622,12 +3007,22 @@ service cloud.firestore {
         book.furthest = { ch: pos.ch, sent: pos.sent };
       }
       const now = Date.now();
-      if (!force && now - lastSave < 3000) return;
+      if (!force && now - lastSave < 4000) return;
       lastSave = now;
       book.lastListenedAt = now;
       book.positionUpdatedAt = now;
-      dbPutBook(book).catch(() => {});
-      if (typeof lunaScheduleSync === 'function') lunaScheduleSync();
+      idb('settings', 'readwrite', (os) => os.put({
+        key: 'pos:' + book.id,
+        position: book.position,
+        furthest: book.furthest || null,
+        lastListenedAt: now,
+        positionUpdatedAt: now
+      })).catch(() => {});
+      if (force || now - lastFullSave > 45000) {
+        lastFullSave = now;
+        dbPutBook(book).catch(() => {});
+        if (typeof lunaScheduleSync === 'function') lunaScheduleSync();
+      }
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
@@ -2650,7 +3045,8 @@ service cloud.firestore {
       const lang = book.lang === 'vi' ? 'vi' : 'en';
       const matches = state.voices.filter((v) => (v.lang || '').toLowerCase().startsWith(lang));
       if (!matches.length) return null;
-      return matches.find((v) => v.default) || matches.find((v) => v.localService) || matches[0];
+      // Ưu tiên giọng cài sẵn trên máy: giọng mạng hay giật cục khi mạng yếu
+      return matches.find((v) => v.localService && v.default) || matches.find((v) => v.localService) || matches.find((v) => v.default) || matches[0];
     }
     function closeSettingsPanel() {
       const panel = $('#settingsPanel');
@@ -2831,8 +3227,8 @@ service cloud.firestore {
           artist: book.title,
           album: 'Nghe Sách Cùng Luna',
           artwork: [
-            { src: new URL('assets/icon-192.png', document.baseURI).href, sizes: '192x192', type: 'image/png' },
-            { src: new URL('assets/icon-512.png', document.baseURI).href, sizes: '512x512', type: 'image/png' }
+            { src: new URL('icon-192.png', document.baseURI).href, sizes: '192x192', type: 'image/png' },
+            { src: new URL('icon-512.png', document.baseURI).href, sizes: '512x512', type: 'image/png' }
           ]
         });
       } catch (e) { /* bỏ qua */ }
@@ -2894,15 +3290,170 @@ service cloud.firestore {
        - Mọi thao tác nhảy vị trí đều huỷ hàng đợi cũ (qua stopPlayback
          / playFromCurrent với speakSeq mới) rồi xếp lại từ câu đích.
        ============================================================ */
-    const QUEUE_AHEAD = 3;    // số lượt đọc luôn chờ sẵn trong hàng đợi
-    const CHUNK_TARGET = 160; // độ dài mục tiêu của một lượt đọc gộp (ký tự)
-    const CHUNK_MAX = 200;    // một lượt đọc không dài quá mức này (giữ mỗi lượt dưới ~15 giây đọc)
+    const QUEUE_AHEAD = 2;    // lượt đang đọc + 1 lượt chờ sẵn (xếp 3 lượt dễ bị Chrome Android bỏ lượt)
+    const CHUNK_TARGET = 280; // độ dài mục tiêu của một lượt đọc gộp (ký tự) — dài hơn thì ít khoảng ngắt giật cục
+    const CHUNK_MAX = 360;    // một lượt đọc không dài quá mức này (vẫn dưới giới hạn giọng đọc Android)
+
+    /* ============================================================
+       Phiên âm tên riêng tiếng Anh cho giọng Việt: giọng tiếng Việt
+       đọc thẳng "Sherlock Holmes" nghe rất sai và khó chịu. Trước khi
+       đưa vào giọng đọc (chữ hiển thị giữ nguyên), Luna đổi các tên
+       tiếng Anh quen thuộc sang cách đọc gần âm Việt, chữ viết tắt
+       đọc theo tên chữ cái, còn tên lạ thì phiên âm theo quy tắc.
+       Linh tự ghi cách đọc riêng ở Cài đặt nghe (Tên=Cách đọc) —
+       cách đọc của Linh luôn thắng từ điển sẵn.
+       ============================================================ */
+    const EN_NAME_DICT = {
+      sherlock: 'Sơ-lốc', holmes: 'Hôm', watson: 'Oát-sơn', harry: 'He-ri', potter: 'Pót-tơ',
+      hermione: 'Hơ-mai-ô-ni', ron: 'Ron', weasley: 'Uy-li', dumbledore: 'Đăm-bồ-đo',
+      hogwarts: 'Hóc-uốt', snape: 'Xnếp', hagrid: 'Ha-grít', draco: 'Đrê-cô', malfoy: 'Man-phoi',
+      ginny: 'Gin-ni', voldemort: 'Von-đơ-mo', gandalf: 'Gan-đáp', frodo: 'Phrô-đô', bilbo: 'Bin-bô',
+      aragorn: 'A-ra-gon', legolas: 'Lê-gô-lát', sauron: 'Xau-ron', hobbit: 'Hóp-bít',
+      dracula: 'Đra-cu-la', frankenstein: 'Phrăng-ken-xtanh', robinson: 'Rô-bin-sơn', crusoe: 'Cru-sô',
+      romeo: 'Rô-mê-ô', juliet: 'Giu-li-ét', hamlet: 'Hăm-lét', macbeth: 'Mắc-bét', othello: 'Ô-ten-lô',
+      cinderella: 'Xin-đơ-re-la', alice: 'A-lít', mickey: 'Mích-ki', donald: 'Đô-nan', goofy: 'Gu-phi',
+      elsa: 'En-sa', olaf: 'Ô-láp', simba: 'Xim-ba', nemo: 'Nê-mô', doraemon: 'Đô-ra-ê-mon',
+      conan: 'Cô-nan', naruto: 'Na-ru-tô', pokemon: 'Pô-kê-mon', pikachu: 'Pi-ca-chu',
+      batman: 'Bét-man', superman: 'Xu-pơ-man', spiderman: 'Xpai-đơ-man', thor: 'Tho', hulk: 'Hắc',
+      loki: 'Lô-ki', joker: 'Giô-cơ', avengers: 'A-ven-giơ', titanic: 'Ti-ta-níc',
+      john: 'Giôn', james: 'Giêm', mary: 'Me-ri', michael: 'Mai-cồ', david: 'Đê-vít', peter: 'Pi-tơ',
+      paul: 'Pôn', george: 'Gioóc', william: 'Uy-li-ơm', richard: 'Ri-chớt', robert: 'Rô-bớt',
+      thomas: 'Tô-mát', charles: 'Cha-lờ', edward: 'Ét-uốt', henry: 'Hen-ri', jack: 'Giắc', tom: 'Tôm',
+      anna: 'An-na', elizabeth: 'Ê-li-da-bét', catherine: 'Ca-thơ-rin', alexander: 'A-léc-xan-đơ',
+      napoleon: 'Na-pô-lê-ông', caesar: 'Xê-da', shakespeare: 'Sếch-xpia', einstein: 'Anh-xtanh',
+      newton: 'Niu-tơn', darwin: 'Đác-uyn', freud: 'Phơ-rớt', marx: 'Mác', lenin: 'Lê-nin',
+      stalin: 'Xta-lin', hitler: 'Hít-le', churchill: 'Chơ-chiu', roosevelt: 'Ru-dơ-ven',
+      washington: 'Oa-sinh-tơn', lincoln: 'Lin-côn', kennedy: 'Ken-nơ-đi', obama: 'Ô-ba-ma',
+      trump: 'Trăm', biden: 'Bai-đơn', putin: 'Pu-tin', smith: 'Xmit', brown: 'Brao', white: 'Oai',
+      black: 'Blắc', green: 'Grin', bond: 'Bon', wick: 'Uých', steve: 'Xtiv', jobs: 'Giáp',
+      bill: 'Bin', gates: 'Gết', mark: 'Mác', elon: 'I-lon', musk: 'Mớt', jeff: 'Giép', bezos: 'Bê-dốt',
+      london: 'Luân Đôn', paris: 'Pa-ri', tokyo: 'Tô-ki-ô', seoul: 'Xê-un', bangkok: 'Băng Cốc',
+      singapore: 'Xin-ga-po', malaysia: 'Ma-lai-xi-a', indonesia: 'In-đô-nê-xi-a',
+      philippines: 'Phi-líp-pin', thailand: 'Thái Lan', england: 'Anh', france: 'Pháp',
+      germany: 'Đức', russia: 'Nga', china: 'Trung Quốc', japan: 'Nhật Bản', korea: 'Hàn Quốc',
+      india: 'Ấn Độ', australia: 'Ô-xtrây-li-a', canada: 'Ca-na-đa', mexico: 'Mê-hi-cô',
+      brazil: 'Bra-xin', italy: 'I-ta-li-a', spain: 'Tây Ban Nha', portugal: 'Bồ Đào Nha',
+      greece: 'Hy Lạp', egypt: 'Ai Cập', israel: 'I-xra-en', jerusalem: 'Giê-ru-sa-lem',
+      moscow: 'Mát-xcơ-va', berlin: 'Béc-lin', rome: 'Rô-ma', madrid: 'Ma-đrít', vienna: 'Viên',
+      prague: 'Pra-ha', warsaw: 'Vác-sa-va', budapest: 'Bu-đa-pét', amsterdam: 'Am-xtéc-đam',
+      stockholm: 'Xtốc-khôm', copenhagen: 'Cô-pen-ha-ghen', helsinki: 'Hen-xin-ki',
+      dublin: 'Đu-blin', edinburgh: 'Ê-đin-bơ-rơ', oxford: 'Óc-phớt', cambridge: 'Cam-brít',
+      harvard: 'Ha-vớt', hollywood: 'Hô-li-út', broadway: 'Brót-uây', york: 'Y-oóc',
+      america: 'Mỹ', europe: 'châu Âu', asia: 'châu Á', africa: 'châu Phi', vietnam: 'Việt Nam',
+      hanoi: 'Hà Nội', saigon: 'Sài Gòn', beijing: 'Bắc Kinh', shanghai: 'Thượng Hải',
+      internet: 'in-tơ-nét', computer: 'com-piu-tơ', facebook: 'Phây-búc', google: 'Gu-gồ',
+      youtube: 'Diu-túp', iphone: 'Ai-phôn', samsung: 'Sam-sung', toyota: 'Tô-yô-ta',
+      honda: 'Hon-đa', yamaha: 'Ya-ma-ha', suzuki: 'Xu-du-ki', hyundai: 'Hyun-đai', kia: 'Ki-a',
+      ford: 'Pho', mercedes: 'Méc-xê-đét', email: 'i-meo', website: 'uép-sai', online: 'on-lai',
+      offline: 'óp-lai', wifi: 'Oai Phai', hello: 'hê-lô', sorry: 'so-ri', please: 'pờ-li',
+      thanks: 'thanh', baby: 'bê-bi', coffee: 'cà phê', pizza: 'pi-da', chocolate: 'sô-cô-la',
+      sandwich: 'xăng-uých', hotel: 'hô-ten', doctor: 'đốc-tơ', professor: 'pờ-rô-phét-sơ',
+      captain: 'cáp-tần', general: 'giê-nơ-rồ', police: 'pô-lít', hospital: 'hót-pi-tồ',
+      school: 'xờ-cun', teacher: 'ti-chơ', student: 'xờ-tiu-đần', story: 'xờ-to-ri',
+      chapter: 'cháp-tơ', king: 'king', queen: 'quin', prince: 'pờ-rin', princess: 'pờ-rin-xét',
+      mr: 'Mít-tơ', mrs: 'Mít-xít', ms: 'Mít', dr: 'Đốc-tơ', prof: 'Pờ-rô-phét-sơ', st: 'Xanh',
+      nato: 'Na-tô', asean: 'A-xê-an', unesco: 'U-nét-cô', unicef: 'U-ni-xép', covid: 'Cô-vít',
+      new: 'Niu', ok: 'ô-kê', bye: 'bai', yes: 'dét', love: 'lớp', you: 'diu'
+    };
+    // Tên/chữ Việt viết không dấu: tuyệt đối không phiên âm kiểu Anh
+    const VI_PLAIN_WORDS = new Set(('linh nam an hoa minh tuan hung duc phuc khanh trang thao huyen ngoc long son hai phong quang thanh trung viet anh mai lan huong nga thu trang phuong dung hanh tam hieu quyen thang tuan kien cuong dat hoa binh yen thao ngan tram vy nhi nhu quynh giao loan chau my le nga loan phung tuyet kim xuan ha dong bac trung nam tay nguyen tran le pham hoang huynh vu vo dang bui do ho ngo duong ly dao doan vuong truong dinh lam mai trinh cao luong ta chu quach la tu thang ha tang ong ba co chu bac di cau mo thim anh chi em con chau ban nguoi nha truong lop hoc sach truyen chuong phan hoi muc quyen tap trang dong cau tu tieng viet anh phap my nhat han trung quoc thai lao campuchia mien dien').split(' '));
+    const LETTER_NAMES = { A: 'Ây', B: 'Bi', C: 'Xi', D: 'Đi', E: 'I', F: 'Ép', G: 'Gi', H: 'Hát', I: 'Ai', J: 'Giây', K: 'Kây', L: 'Eo', M: 'Em', N: 'En', O: 'Ô', P: 'Pi', Q: 'Quy', R: 'A', S: 'Ét', T: 'Ti', U: 'U', V: 'Vi', W: 'Đáp-liu', X: 'Éc', Y: 'Oai', Z: 'Di' };
+    let customPron = {}; // {tên thường: cách đọc} do Linh tự ghi
+    function setCustomPron(text) {
+      customPron = {};
+      String(text || '').split('\n').forEach((line) => {
+        const at = line.indexOf('=');
+        if (at <= 0) return;
+        const name = line.slice(0, at).trim().toLowerCase();
+        const read = line.slice(at + 1).trim();
+        if (name && read) customPron[name] = read;
+      });
+    }
+    // Phiên âm gần đúng một tên tiếng Anh lạ sang âm Việt
+    function phoneticEnglishWord(word) {
+      let w = word.toLowerCase();
+      w = w.replace(/tion$/, 'sơn').replace(/sion$/, 'sơn').replace(/ture$/, 'chơ')
+        .replace(/ough$/, 'ốp').replace(/augh$/, 'o').replace(/eigh$/, 'ây')
+        .replace(/ight$/, 'ai').replace(/ous$/, 'ớt').replace(/ious$/, 'i-ớt')
+        .replace(/eau$/, 'ô').replace(/ette$/, 'ét').replace(/elle$/, 'en')
+        .replace(/son$/, 'sơn').replace(/ton$/, 'tơn').replace(/ham$/, 'hâm')
+        .replace(/ford$/, 'phớt').replace(/ley$/, 'li').replace(/man$/, 'man')
+        .replace(/er$/, 'ơ').replace(/or$/, 'ơ').replace(/ar$/, 'a')
+        .replace(/e$/, '');
+      w = w.replace(/ph/g, 'ph').replace(/sh/g, 's').replace(/ch/g, 'ch').replace(/th/g, 'th')
+        .replace(/ck/g, 'c').replace(/qu/g, 'qu').replace(/wh/g, 'u').replace(/^wr/, 'r')
+        .replace(/^kn/, 'n').replace(/^gn/, 'n').replace(/gh/g, 'g').replace(/dg/g, 'gi')
+        .replace(/ee|ea|ie|ei/g, 'i').replace(/oo/g, 'u').replace(/ou/g, 'au')
+        .replace(/ow/g, 'ao').replace(/ai|ay/g, 'ây').replace(/oi|oy/g, 'oi')
+        .replace(/au|aw/g, 'o').replace(/oa/g, 'ô').replace(/ue|ui/g, 'u')
+        .replace(/er|ir|ur/g, 'ơ').replace(/or/g, 'o').replace(/ar/g, 'a')
+        .replace(/j/g, 'gi').replace(/w/g, 'u').replace(/z/g, 'd').replace(/f/g, 'ph')
+        .replace(/c(?=[eiy])/g, 'x').replace(/c/g, 'c').replace(/y/g, 'i').replace(/x/g, 'x');
+      // Tách âm tiết thô: phụ âm + nguyên âm (+ phụ âm cuối), nối bằng gạch
+      const parts = w.match(/[^aeiouâêôơưăđàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]*[aeiouâêôơưăàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]+(?:[^aeiouâêôơưăđàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ](?![aeiouâêôơưăàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]))?/g);
+      let out = parts && parts.length ? parts.join('-') : w;
+      out = out.replace(/-+/g, '-').replace(/^-|-$/g, '');
+      return out.charAt(0).toUpperCase() + out.slice(1);
+    }
+    function looksEnglish(word) {
+      const w = word.toLowerCase();
+      if (VI_PLAIN_WORDS.has(w)) return false;
+      if (/[fjwz]/.test(w)) return true;
+      if (/(sh|th|ck|tion|sion|son|ton|ham|ford|ley|man|ing|ed|ly|ness|ment|ous|ight|ough|eau|ette)$/.test(w)) return true;
+      if (/(ea|ee|oo|ou|ow|ai|ay|oi|oy|au|aw|oa|qu|wh|wr|kn|ph)/.test(w) && !/^(mai|hai|lai|tai|phai|quai|hoai|ngoai)$/.test(w)) return true;
+      if (/(.)\1/.test(w)) return true; // chữ đôi kiểu Anh: ll, ss, tt…
+      if (/^[A-Z]/.test(word) && /[bcdfgklmnprstvxz]{3,}/i.test(w)) return true;
+      return false;
+    }
+    const EN_PHRASE_DICT = {
+      'thank you': 'thanh kiu', 'new york': 'Niu Y-oóc', 'spider-man': 'Xpai-đơ-man',
+      'iron man': 'Ai-ơn Man', 'captain america': 'Cáp-tần A-me-ri-ca',
+      'snow white': 'Bạch Tuyết', 'peter pan': 'Pi-tơ Pan', 'james bond': 'Giêm Bon',
+      'john wick': 'Giôn Uých', 'sherlock holmes': 'Sơ-lốc Hôm', 'harry potter': 'He-ri Pót-tơ'
+    };
+    function respellEnglishForVi(text) {
+      let t = String(text || '');
+      // Bỏ dấu chấm sau danh xưng viết tắt để không ngắt giữa tên người
+      t = t.replace(/\b(Mr|Mrs|Ms|Dr|Prof|St)\.\s+(?=[A-Z])/g, '$1 ');
+      Object.keys(EN_PHRASE_DICT).forEach((phrase) => {
+        const esc = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        t = t.replace(new RegExp('(?<![\\p{L}])' + esc + '(?![\\p{L}])', 'giu'), EN_PHRASE_DICT[phrase]);
+      });
+      // Cách đọc Linh tự ghi (kể cả cụm nhiều từ) thắng tất cả
+      Object.keys(customPron).sort((a, b) => b.length - a.length).forEach((name) => {
+        const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        t = t.replace(new RegExp('(?<![\\p{L}])' + esc + '(?![\\p{L}])', 'giu'), customPron[name]);
+      });
+      return t.replace(/[\p{L}][\p{L}'’-]*/gu, (word) => {
+        // Chỉ động vào từ Latin thuần không dấu (từ tiếng Việt có dấu giữ nguyên)
+        if (!/^[A-Za-z][A-Za-z'’-]*$/.test(word)) return word;
+        const clean = word.replace(/['’]s$/i, '').replace(/['’-]$/, '');
+        const lower = clean.toLowerCase();
+        if (EN_NAME_DICT[lower]) {
+          const read = EN_NAME_DICT[lower];
+          return /^[a-z]/.test(word) ? read.charAt(0).toLowerCase() + read.slice(1) : read;
+        }
+        // Chữ viết tắt toàn hoa (FBI, USA, AI…): đọc tên từng chữ cái
+        if (/^[A-Z]{2,6}$/.test(clean) && !VI_PLAIN_WORDS.has(lower)) {
+          if (clean === 'OK') return 'ô-kê';
+          return clean.split('').map((c) => LETTER_NAMES[c] || c).join(' ');
+        }
+        // Tên riêng viết hoa lạ, trông giống tiếng Anh: phiên âm theo quy tắc.
+        // Từ thường viết thường chỉ phiên âm khi rất giống tiếng Anh (có f/j/w/z, đuôi -ing…)
+        const capitalized = /^[A-Z]/.test(clean);
+        if (clean.length >= 3 && looksEnglish(clean) && (capitalized || /[fjwz]|(ing|tion|ness|ment)$/.test(lower))) {
+          const read = phoneticEnglishWord(clean);
+          return capitalized ? read : read.charAt(0).toLowerCase() + read.slice(1);
+        }
+        return word;
+      });
+    }
 
     // Chuẩn hoá văn bản trước khi đọc: bỏ ký tự lạ/điều khiển, gộp
     // khoảng trắng, bỏ khoảng trắng thừa trước dấu câu, thêm khoảng
     // nghỉ khi dấu câu bị dính chữ — để giọng ngắt nghỉ tự nhiên.
     // (Chỉ áp dụng cho bản đưa vào giọng đọc, chữ hiển thị giữ nguyên.)
-    function normalizeForSpeech(text) {
+    function normalizeForSpeech(text, lang) {
       let t = String(text == null ? '' : text);
       t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\uFEFF]/g, ' ');
       t = t.replace(/\s+/g, ' ').trim();
@@ -2910,6 +3461,7 @@ service cloud.firestore {
       t = t.replace(/([!?;:])(?=\p{L})/gu, '$1 ');
       t = t.replace(/([\p{Ll}])\.(?=\p{Lu})/gu, '$1. ');
       t = t.replace(/\.{3,}/g, '…');
+      if (lang !== 'en') t = respellEnglishForVi(t);
       return t.trim();
     }
 
@@ -2987,11 +3539,22 @@ service cloud.firestore {
       const hardLimit = Math.min(limitEnd, state.flat.length);
       if (startIdx >= hardLimit) return null;
       const rg = rangeOfSentence(startIdx);
-      const hardEnd = Math.min(hardLimit, rg ? rg.end : hardLimit);
+      let hardEnd = Math.min(hardLimit, rg ? rg.end : hardLimit);
       let end = startIdx + 1;
-      let len = normalizeForSpeech(state.flat[startIdx]).length;
-      while (end < hardEnd && len < CHUNK_TARGET) {
-        const nLen = normalizeForSpeech(state.flat[end]).length;
+      const lang = state.current ? state.current.lang : 'vi';
+      let len = normalizeForSpeech(state.flat[startIdx], lang).length;
+      while (len < CHUNK_TARGET) {
+        if (end >= hardEnd) {
+          // Hết đoạn văn thường mà lượt còn ngắn: nối sang đoạn văn thường
+          // kế tiếp cho đỡ ngắt giật. Không nối qua hội thoại/tiêu đề để
+          // đọc theo vai và ngắt đoạn vẫn đúng như sách gốc.
+          if (!rg || rg.kind !== 'text' || end >= hardLimit) break;
+          const nextRg = rangeOfSentence(end);
+          if (!nextRg || nextRg.kind !== 'text') break;
+          hardEnd = Math.min(hardLimit, nextRg.end);
+          if (end >= hardEnd) break;
+        }
+        const nLen = normalizeForSpeech(state.flat[end], lang).length;
         if (len + 1 + nLen > CHUNK_MAX) break;
         len += 1 + nLen;
         end++;
@@ -2999,7 +3562,7 @@ service cloud.firestore {
       const indices = [], offsets = [], parts = [];
       let acc = 0;
       for (let i = startIdx; i < end; i++) {
-        const nt = normalizeForSpeech(state.flat[i]);
+        const nt = normalizeForSpeech(state.flat[i], lang);
         indices.push(i); offsets.push(acc); parts.push(nt);
         acc += nt.length + 1;
       }
@@ -3200,7 +3763,7 @@ service cloud.firestore {
     }
     /* Cho phép kiểm thử logic đọc mượt + nghe nền từ bên ngoài */
     window.__lunaSpeech = {
-      normalizeForSpeech, buildChunkAt, CHUNK_TARGET, CHUNK_MAX, QUEUE_AHEAD,
+      normalizeForSpeech, respellEnglishForVi, phoneticEnglishWord, setCustomPron, buildChunkAt, CHUNK_TARGET, CHUNK_MAX, QUEUE_AHEAD,
       bgHeartbeatTick, startBgHeartbeat, stopBgHeartbeat, BG_BEAT_MS, BG_MAX_RETRIES,
       keepAlivePlaying: () => !!(keepAliveAudio && !keepAliveAudio.paused),
       keepAliveSrc: () => (keepAliveAudio ? keepAliveAudio.src : ''),
@@ -3582,6 +4145,15 @@ service cloud.firestore {
       if (aSel) { aSel.innerHTML = roleOpts; aSel.value = state.role.a || ''; }
       if (bSel) { bSel.innerHTML = roleOpts; bSel.value = state.role.b || ''; }
     }
+    const pronInputEl = $('#pronInput');
+    if (pronInputEl) {
+      pronInputEl.addEventListener('change', async () => {
+        state.pronText = pronInputEl.value;
+        setCustomPron(state.pronText);
+        await saveDisplayPrefs();
+        toast('Luna đã nhớ cách đọc riêng của Linh — áp dụng từ lượt đọc tiếp theo nhé.');
+      });
+    }
     $('#voiceSelect').addEventListener('change', async (e) => {
       state.settings.voiceURI = e.target.value;
       await dbSaveSettings(state.settings);
@@ -3625,7 +4197,8 @@ service cloud.firestore {
           roleOn: state.role.on,
           roleA: state.role.a,
           roleB: state.role.b,
-          keepAwake: state.keepAwake
+          keepAwake: state.keepAwake,
+          pronText: state.pronText || ''
         }));
       } catch (err) { /* bỏ qua */ }
     }
@@ -3641,6 +4214,10 @@ service cloud.firestore {
           state.role.a = d.roleA || '';
           state.role.b = d.roleB || '';
           state.keepAwake = !!d.keepAwake;
+          state.pronText = d.pronText || '';
+          setCustomPron(state.pronText);
+          const pronEl = $('#pronInput');
+          if (pronEl) pronEl.value = state.pronText;
         }
       } catch (e) { /* chưa có bản ghi thì dùng mặc định: cỡ Vừa, Shadow lặp 1 lần */ }
       applyFontScale();
