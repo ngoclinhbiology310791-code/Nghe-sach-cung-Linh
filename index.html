@@ -2,13 +2,13 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#8a5a33" />
+    <meta name="theme-color" content="#0b6e63" />
     <meta name="description" content="Nghe sách của chính bạn: EPUB, DOCX, TXT, PDF, PRC, MOBI đọc thành tiếng, nhớ chỗ nghe dở, tốc độ tới 2.0x." />
     <link rel="manifest" href="manifest.json" />
-    <link rel="icon" type="image/png" href="icon-192.png" />
-    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="icon" type="image/png" href="assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
     <title>Nghe Sách Cùng Luna</title>
     <style>
       :root {
@@ -264,6 +264,10 @@
         border: 1px solid var(--line); background: var(--bg); padding: 8px 10px;
       }
       .voice-row .btn { flex: 0 0 auto; }
+      .char-row { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+      .char-name { font-weight:700; }
+      .char-meta { color:var(--muted); font-size:0.85rem; flex:1 1 140px; }
+      .char-voice { flex:1 1 220px; min-height:44px; border-radius:10px; border:1px solid var(--line); background:transparent; padding:6px; }
       .voice-note { color: var(--muted); font-size: 0.88rem; margin: 8px 0 2px; line-height: 1.55; }
 
       /* ---------- Sheets / modal / toast ---------- */
@@ -494,11 +498,46 @@
                 <p class="voice-note">Nền tối dịu mắt cho buổi tối. “Tự động buổi tối” sẽ bật nền tối từ 19 giờ tối tới 6 giờ sáng, ngoài giờ đó theo nền sáng. Luna nhớ lựa chọn này cho lần sau.</p>
               </div>
               <div class="settings-group">
-                <p class="dock-label">Giọng đọc</p>
+                <p class="dock-label">Giọng đọc (giọng máy Android)</p>
                 <div class="voice-row">
-                  <select id="voiceSelect" aria-label="Chọn giọng đọc"></select>
+                  <select id="voiceSelect" aria-label="Chọn giọng đọc" style="flex:1;font-size:1.05rem;font-weight:600"></select>
                 </div>
-                <p class="voice-note">Giọng đọc lấy sẵn từ máy của Linh nên mỗi máy có một danh sách khác nhau, app không tự thêm giọng mới được. Muốn thêm giọng tiếng Việt: trên Android, Linh vào Cài đặt ▸ Ngôn ngữ / Trợ năng ▸ “Đầu ra văn bản thành giọng nói” (Text-to-speech), chọn công cụ của Google rồi tải giọng tiếng Việt; trên iPhone, vào Cài đặt ▸ Trợ năng ▸ Nội dung được đọc ▸ Giọng nói ▸ Tiếng Việt và tải giọng Linh thích. Tải xong, mở lại app là giọng mới hiện trong danh sách này.</p>
+                <div class="chips" style="margin-top:8px">
+                  <button class="chip" id="voicePreview" type="button">🔊 Nghe thử giọng máy</button>
+                </div>
+                <p class="voice-note" id="voiceInfo" style="font-weight:700"></p>
+                <p class="voice-note">Danh sách chỉ hiện giọng đúng ngôn ngữ sách (sách Việt chỉ hiện giọng Việt, ẩn giọng nước ngoài). Giọng Google trên Android mang mã khó nhớ kiểu “vi-vn-x-vic-local” và máy không cho biết nam hay nữ, nên Luna đánh số “Giọng Việt 1, 2, 3…” kèm “trên máy / qua mạng”; Linh chọn một giọng là app đọc thử ngay để nhận diện bằng tai. Giọng nào biết chắc (Hoài My nữ, Nam Minh nam) Luna ghi rõ ♀ NỮ / ♂ NAM. Muốn thêm giọng tiếng Việt: Android vào Cài đặt ▸ Trợ năng ▸ “Đầu ra văn bản thành giọng nói”, chọn công cụ Google rồi tải giọng tiếng Việt; tải xong mở lại app là giọng mới hiện ở đây.</p>
+              </div>
+              <div class="settings-group">
+                <p class="dock-label">Giọng VieNeu (chạy trên điện thoại)</p>
+                <div class="chips" id="vieneuChips"></div>
+                <div class="voice-row" style="margin-top:8px">
+                  <input id="vieneuServer" type="url" inputmode="url" placeholder="http://127.0.0.1:18080 (trên máy này)" aria-label="Địa chỉ máy chủ VieNeu" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit">
+                </div>
+                <div class="voice-row" style="margin-top:8px">
+                  <select id="vieneuVoice" aria-label="Chọn giọng VieNeu" style="font-size:1.05rem;font-weight:600"></select>
+                </div>
+                <p class="voice-note" id="vieneuVoiceInfo" style="font-weight:700"></p>
+                <div class="chips" style="margin-top:8px">
+                  <button class="chip" id="vieneuTest" type="button">Kiểm tra máy chủ</button>
+                  <button class="chip" id="vieneuPreview" type="button">Nghe thử giọng</button>
+                </div>
+                <p class="voice-note" id="vieneuStatus">VieNeu chạy thẳng trên điện thoại này, đủ 33 giọng Việt 48 kHz, không cần máy tính. Lần đầu bật cần Wi-Fi tải model khoảng 179 MB, sau đó nghe offline. Bản 1.6 sinh trước 4 đoạn kế (kể cả đầu chương sau) để tắt màn hình nghe đủ chương liền mạch; lỗi thì tự quay về giọng máy Android, sách và chỗ nghe dở giữ nguyên.</p>
+              </div>
+              <div class="settings-group">
+                <p class="dock-label">🎭 Kịch bản đa giọng theo cuốn</p>
+                <div class="chips" id="scriptChips"></div>
+                <div id="scriptChars"></div>
+                <p class="voice-note">Luna tự tách người kể/thoại, nhận diện nhân vật và bí danh (cô Vân/Vân/nàng khi ngữ cảnh rõ), gán giọng riêng theo giới tính/tuổi ước lượng. Đổi giọng từng người ở đây — Luna nhớ riêng cho từng cuốn, mở lại vẫn giữ. Chỉ nghe trực tiếp, không xuất file audio.</p>
+              </div>
+              <div class="settings-group">
+                <p class="dock-label">Nghỉ tự nhiên giữa câu/đoạn/nhân vật</p>
+                <div class="chips" id="pauseChips"></div>
+                <div class="chips" style="margin-top:8px">
+                  <button class="chip" id="btnReplaySent" type="button">↩ Nghe lại câu này</button>
+                  <button class="chip" id="btnFixPron" type="button">✏️ Sửa cách đọc câu này</button>
+                </div>
+                <p class="voice-note">Chạm một câu để nghe lại từ câu đó; nhấn giữ câu (hoặc nút trên) để sửa cách đọc từ/tên riêng ngay tại câu. Khi bật bỏ phần thừa, mục lục, chú thích, link, số trang và header/footer lặp không được đọc — chữ hiển thị vẫn giữ nguyên.</p>
               </div>
               <div class="settings-group">
                 <p class="dock-label">Tên tiếng Anh trong sách Việt</p>
@@ -607,6 +646,24 @@
         <div class="close-row" style="gap:10px">
           <button class="btn" data-close="confirmSheet" type="button">Huỷ</button>
           <button class="btn danger" id="btnConfirmYes" type="button" style="border-color:var(--danger)">Xoá</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pronunciation fix sheet -->
+    <div class="sheet-back" id="pronSheet">
+      <div class="sheet">
+        <h3>✏️ Sửa cách đọc</h3>
+        <p id="pronSentText" style="color:var(--muted); margin:0; line-height:1.55"></p>
+        <label class="field-label" for="pronWord">Từ / tên riêng</label>
+        <input class="note-input" id="pronWord" type="text" placeholder="Ví dụ: Nguyễn Vân" />
+        <label class="field-label" for="pronRead">Đọc là</label>
+        <input class="note-input" id="pronRead" type="text" placeholder="Ví dụ: Nguyễn Vân" />
+        <p class="dock-label" style="margin-top:12px">Áp dụng cho</p>
+        <div class="chips" id="pronScopeChips"></div>
+        <div class="close-row" style="gap:10px">
+          <button class="btn" data-close="pronSheet" type="button">Huỷ</button>
+          <button class="btn primary" id="btnPronSave" type="button">Lưu và nghe lại câu này</button>
         </div>
       </div>
     </div>
@@ -2456,7 +2513,8 @@ service cloud.firestore {
       qRangeStart: 0,
       qRangeEnd: 0,
       qActive: null,
-      hlTimers: []
+      hlTimers: [],
+      scriptMaps: [], noiseSets: [], scriptLib: null
     };
 
     let toastTimer = null;
@@ -2517,6 +2575,14 @@ service cloud.firestore {
           }
         });
       } catch (e) { /* chưa có bản ghi vị trí nhẹ thì dùng vị trí trong sách */ }
+      state.books.forEach((b) => {
+        try {
+          const r = JSON.parse(localStorage.getItem('ngsach_pos:' + b.id) || 'null');
+          if (r && r.at > (b.positionUpdatedAt || 0) && r.position) {
+            b.position = r.position; if (r.furthest) b.furthest = r.furthest; b.positionUpdatedAt = r.at;
+          }
+        } catch (e) {}
+      });
       state.books.sort((a, b) => (b.lastListenedAt || b.addedAt || 0) - (a.lastListenedAt || a.addedAt || 0));
       renderLibrary();
     }
@@ -2859,8 +2925,11 @@ service cloud.firestore {
       const sp = $('#settingsPanel');
       if (sp) { sp.classList.remove('open'); $('#btnSettings').classList.remove('on'); $('#btnSettings').setAttribute('aria-expanded', 'false'); }
       $('#playerBookTitle').textContent = book.title + (book.author ? ' · ' + book.author : '');
+      if (typeof cancelVieneuPrefetch === 'function') cancelVieneuPrefetch();
+      analyzeBookScript(book);
       renderChapter();
       buildVoiceOptions();
+      renderListen16();
       window.scrollTo(0, 0);
     }
     function backToLibrary() {
@@ -2914,6 +2983,7 @@ service cloud.firestore {
       lastNowEl = null; // DOM vừa vẽ lại, quên phần tử tô sáng cũ
       $('#reader').innerHTML = html || '<p>Chương này chưa có nội dung.</p>';
       buildParaRanges(ch);
+      if (typeof renderScriptChars === 'function') renderScriptChars();
       updateProgressUI();
       markCurrent(false);
       updateFavButton();
@@ -3007,7 +3077,8 @@ service cloud.firestore {
         book.furthest = { ch: pos.ch, sent: pos.sent };
       }
       const now = Date.now();
-      if (!force && now - lastSave < 4000) return;
+      try { localStorage.setItem('ngsach_pos:' + book.id, JSON.stringify({ position: book.position, furthest: book.furthest || null, at: now })); } catch (e) {}
+      if (!force && now - lastSave < 2500) return;
       lastSave = now;
       book.lastListenedAt = now;
       book.positionUpdatedAt = now;
@@ -3216,6 +3287,12 @@ service cloud.firestore {
       set('stop', () => { state.userStopped = true; stopPlayback(); savePosition(true); });
     }
     function updateMediaSession() {
+      try {
+        if (window.LunaNative && LunaNative.setNowPlaying && state.current) {
+          const ch0 = state.current.chapters[state.current.position.ch];
+          LunaNative.setNowPlaying(ch0 ? ch0.title : state.current.title, state.current.title, !!state.playing);
+        }
+      } catch (e) {}
       if (!('mediaSession' in navigator)) return;
       try { navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused'; } catch (e) { /* bỏ qua */ }
       const book = state.current;
@@ -3227,8 +3304,8 @@ service cloud.firestore {
           artist: book.title,
           album: 'Nghe Sách Cùng Luna',
           artwork: [
-            { src: new URL('icon-192.png', document.baseURI).href, sizes: '192x192', type: 'image/png' },
-            { src: new URL('icon-512.png', document.baseURI).href, sizes: '512x512', type: 'image/png' }
+            { src: new URL('assets/icon-192.png', document.baseURI).href, sizes: '192x192', type: 'image/png' },
+            { src: new URL('assets/icon-512.png', document.baseURI).href, sizes: '512x512', type: 'image/png' }
           ]
         });
       } catch (e) { /* bỏ qua */ }
@@ -3454,7 +3531,8 @@ service cloud.firestore {
     // nghỉ khi dấu câu bị dính chữ — để giọng ngắt nghỉ tự nhiên.
     // (Chỉ áp dụng cho bản đưa vào giọng đọc, chữ hiển thị giữ nguyên.)
     function normalizeForSpeech(text, lang) {
-      let t = String(text == null ? '' : text);
+      let t = cleanSpeechText(String(text == null ? '' : text));
+      t = applyBookPron(t);
       t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\uFEFF]/g, ' ');
       t = t.replace(/\s+/g, ' ').trim();
       t = t.replace(/\s+([,.!?…;:%»”’)\]])/g, '$1');
@@ -3469,6 +3547,26 @@ service cloud.firestore {
     // theo vai thì luân phiên giọng A/B theo lượt thoại.
     function pickVoiceFor(idx, book) {
       let voice = pickVoice(book);
+      if (listenPrefs.script) {
+        const e = scriptEntryAt(idx);
+        if (e && e.speaker !== 'narrator' && state.scriptLib) {
+          const c = state.scriptLib.chars[e.speaker];
+          if (c && c.voiceMachine) {
+            const mv = state.voices.find((v) => v.voiceURI === c.voiceMachine);
+            if (mv) return mv;
+          }
+          if (c) {
+            const pool = state.voices.filter((v) => (v.lang || '').toLowerCase().startsWith(book.lang === 'vi' ? 'vi' : 'en'));
+            const byGender = pool.filter((v) => guessVoiceGender(v.name) === (c.gender === 'Nữ' ? 'female' : 'male'));
+            const others = byGender.filter((v) => !voice || v.voiceURI !== voice.voiceURI);
+            if (others.length) {
+              let h = 0; for (let i = 0; i < c.id.length; i++) h = ((h << 5) + h + c.id.charCodeAt(i)) >>> 0;
+              return others[h % others.length];
+            }
+          }
+        }
+        return voice;
+      }
       if (state.role && state.role.on) {
         const rg = rangeOfSentence(idx);
         if (rg && rg.kind === 'dialogue' && rg.turn >= 0) {
@@ -3486,8 +3584,8 @@ service cloud.firestore {
     // Đoán giới tính giọng theo tên để tự ghép giọng A (nữ) / B (nam).
     function guessVoiceGender(name) {
       const n = ' ' + String(name || '').toLowerCase() + ' ';
-      const female = ['hoaimy', 'hoai my', 'female', 'nữ', 'zira', 'samantha', 'aria', 'jenny', 'linh', 'mai', 'hương', 'huong', 'thảo', 'thao', 'lan', 'ngọc', 'ngoc', 'google tiếng việt', 'google tieng viet'];
-      const male = ['namminh', 'nam minh', 'male', 'david', 'guy', 'christopher', 'eric', 'minh', 'hùng', 'hung', 'tuấn', 'tuan', 'khang', 'phúc', 'phuc', ' microsoft an', ' an '];
+      const female = ['hoaimy', 'hoai my', 'female', ' nữ', 'zira', 'samantha', 'aria', 'jenny', ' linh', ' mai', 'hương', 'huong', 'thảo', 'thao', ' lan ', 'ngọc', 'ngoc', 'google tiếng việt', 'google tieng viet'];
+      const male = ['namminh', 'nam minh', ' male', 'david', ' guy', 'christopher', 'eric', ' minh', 'hùng', 'hung', 'tuấn', 'tuan', 'khang', 'phúc', 'phuc', ' microsoft an', ' an '];
       if (female.some((k) => n.indexOf(k) >= 0)) return 'female';
       if (male.some((k) => n.indexOf(k) >= 0)) return 'male';
       return '';
@@ -3508,11 +3606,19 @@ service cloud.firestore {
       state.role.a = a.voiceURI;
       state.role.b = b.voiceURI;
       buildVoiceOptions();
-      return { a: a.name, b: b.name };
+      return { a: friendlyVoiceLabel(a), b: friendlyVoiceLabel(b) };
     }
     // Chỉ có một giọng phù hợp: vẫn phân vai bằng cao độ (lượt lẻ cao hơn,
     // lượt chẵn trầm hơn) thay vì đọc một màu như trước.
     function rolePitchFor(idx) {
+      if (listenPrefs.script) {
+        const e = scriptEntryAt(idx);
+        if (e && e.speaker !== 'narrator' && state.scriptLib) {
+          const c = state.scriptLib.chars[e.speaker];
+          if (c && !c.voiceMachine) return 1 + (c.pitchOff || 0);
+        }
+        return 1;
+      }
       if (!state.role || !state.role.on) return 1;
       const rg = rangeOfSentence(idx);
       if (!rg || rg.kind !== 'dialogue' || rg.turn < 0) return 1;
@@ -3531,6 +3637,520 @@ service cloud.firestore {
       return vol;
     }
 
+    /* ============================================================
+       1.6 Nghe liền mạch: kịch bản đa giọng + bí danh, bỏ phần thừa
+       khi đọc, cảm xúc từng câu, nghỉ tự nhiên, sửa cách đọc tại câu.
+       Chỉ nghe trực tiếp — không xuất audio. Chữ hiển thị giữ nguyên,
+       mọi xử lý chỉ áp vào bản đưa vào giọng đọc.
+       ============================================================ */
+    const listenPrefs = (() => {
+      const d = { skipNoise: true, script: true, emotion: true, pauseLevel: 'vua' };
+      try { return Object.assign(d, JSON.parse(localStorage.getItem('ngsach_listen16') || '{}')); }
+      catch (e) { return d; }
+    })();
+    function saveListenPrefs() { try { localStorage.setItem('ngsach_listen16', JSON.stringify(listenPrefs)); } catch (e) {} }
+    const PAUSE_BASE = { it: 120, vua: 300, nhieu: 560 };
+    function pauseMsBetween(prevIdx, nextIdx, chapterEnd) {
+      const base = PAUSE_BASE[listenPrefs.pauseLevel] || 300;
+      if (chapterEnd) return Math.round(base * 3.2);
+      let ms = base;
+      const a = rangeOfSentence(prevIdx), b = rangeOfSentence(nextIdx);
+      if (a && b && a.start !== b.start) ms = Math.round(ms * 1.8); // đổi đoạn
+      const sa = scriptEntryAt(prevIdx), sb = scriptEntryAt(nextIdx);
+      if (sa && sb && sa.speaker !== sb.speaker) ms = Math.round(ms * 1.6); // đổi nhân vật
+      const em = sb && sb.emotion;
+      if (em && em.pauseMul) ms = Math.round(ms * em.pauseMul);
+      return ms;
+    }
+    // ---------- Bỏ phần thừa khi đọc ----------
+    function isNoiseSentence(text, repeated) {
+      const t = String(text || '').trim();
+      if (!t) return true;
+      if (/^[\s\*\-_=~•·.…]{3,}$/.test(t)) return true;                    // dòng trang trí *** --- ===
+      if (/^\d{1,4}$/.test(t)) return true;                                 // số trang đứng riêng
+      if (/^(trang|page)\s*\d{1,4}$/i.test(t)) return true;
+      if (/^(https?:\/\/|www\.)\S+$/i.test(t)) return true;                 // link đứng riêng
+      if (/^\S+@\S+\.\S+$/.test(t)) return true;                            // email đứng riêng
+      if (/\.{3,}\s*\d{1,4}\s*$/.test(t)) return true;                      // mục lục: tên .... 12
+      if (/^(mục lục|table of contents|contents)$/i.test(t)) return true;
+      if (/^\[\d{1,3}\]\s/.test(t) || /^\(\d{1,3}\)\s/.test(t)) return true; // chú thích cuối trang [1] ...
+      if (/^\d{1,3}\)\s/.test(t) && t.length < 220) return true;
+      const letters = (t.match(/[\p{L}]/gu) || []).length;
+      if (letters < 2 && t.length > 2) return true;                         // chỉ số/ký tự
+      if (repeated && repeated.has(t.toLowerCase()) && t.length < 70 &&
+          !/^[—\-“"«]/.test(t)) return true;                                // header/footer lặp
+      return false;
+    }
+    function cleanSpeechText(text) {
+      let t = String(text || '');
+      t = t.replace(/\[([^\]]+)\]\((?:https?:\/\/|www\.)[^)]*\)/g, '$1'); // [chữ](link) -> chữ
+      t = t.replace(/https?:\/\/\S+/g, ' ').replace(/\bwww\.\S+/g, ' ');
+      t = t.replace(/\S+@\S+\.\S+/g, ' ');
+      t = t.replace(/\[\d{1,3}\]/g, ' ');                                   // dấu chú thích [12]
+      t = t.replace(/\s*\((?:trang|page)\s*\d{1,4}\)/gi, ' ');
+      t = t.replace(/\.{3,}\s*\d{1,4}\s*$/, ' ');
+      // Bỏ phần ghi người nói ở cuối câu thoại: "Đi thôi," cô Vân nói. -> Đi thôi.
+      t = t.replace(/[,;]?\s*[”"»]?\s*(?:—|-)?\s*(?:(?:cô|chị|anh|ông|bà|chú|bác|cậu|dì|mợ|thím|nàng|chàng|hắn|thầy|mẹ|cha|bố|em)\s+)?[A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹ][a-zà-ỹ]+){0,2}\s+(?:nói|hỏi|đáp|kêu|thì thầm|hét|gào|trả lời|tiếp lời|bảo|gọi|quát|lẩm bẩm|thốt lên|reo lên|nói tiếp|hỏi tiếp|đáp lại|cười|khóc|thở dài)\s*\.?\s*$/,
+        (m, off, full) => (/^[—\-“"«]/.test(full.trim()) || /[“"«]/.test(full)) ? '.' : m);
+      t = t.replace(/^\s*[—\-–]\s*/, '').replace(/[“”"«»]/g, '');
+      t = t.replace(/([?!])\./g, '$1').replace(/,\./g, '.');
+      return t.replace(/\s+/g, ' ').trim();
+    }
+    // ---------- Cảm xúc từng câu ----------
+    const EMOTIONS = {
+      whisper: { label: 'thì thầm', rateMul: 0.88, pitch: 0.92, vol: 0.55, pauseMul: 1.3 },
+      panic:   { label: 'hoảng',   rateMul: 1.14, pitch: 1.22, vol: 1.0,  pauseMul: 0.7 },
+      laugh:   { label: 'cười',    rateMul: 1.05, pitch: 1.12, vol: 0.95, pauseMul: 1.2 },
+      cry:     { label: 'khóc',    rateMul: 0.86, pitch: 1.05, vol: 0.8,  pauseMul: 1.5 },
+      angry:   { label: 'giận',    rateMul: 1.08, pitch: 0.9,  vol: 1.0,  pauseMul: 0.9 },
+      happy:   { label: 'vui',     rateMul: 1.05, pitch: 1.1,  vol: 0.98, pauseMul: 1.0 },
+      sad:     { label: 'buồn',    rateMul: 0.9,  pitch: 0.94, vol: 0.85, pauseMul: 1.4 },
+      neutral: { label: '',        rateMul: 1,    pitch: 1,    vol: 1,    pauseMul: 1 }
+    };
+    function detectEmotion(text, context) {
+      if (!listenPrefs.emotion) return EMOTIONS.neutral;
+      const t = (' ' + String(text || '') + ' ' + String(context || '') + ' ').toLowerCase();
+      const has = (re) => re.test(t);
+      if (has(/thì thầm|nói khẽ|khẽ nói|thầm thì|nói nhỏ|giọng khẽ/)) return EMOTIONS.whisper;
+      if (has(/nức nở|bật khóc|khóc nấc|giọng run|nghẹn ngào|nước mắt/)) return EMOTIONS.cry;
+      if (has(/cười phá|cười lớn|cười khúc khích|phì cười|bật cười|cười nói/)) return EMOTIONS.laugh;
+      if (has(/hét lên|gào lên|hoảng hốt|hoảng sợ|sợ hãi|kinh hoàng|thét lên|la lên/)) return EMOTIONS.panic;
+      if (has(/giận dữ|tức giận|gằn giọng|quát|nổi giận|cáu gắt|hầm hầm/)) return EMOTIONS.angry;
+      if (has(/reo lên|vui mừng|hớn hở|phấn khởi|thích thú|mừng rỡ/)) return EMOTIONS.happy;
+      if (has(/thở dài|buồn bã|u sầu|não nề|giọng buồn|chán nản/)) return EMOTIONS.sad;
+      const s = String(text || '');
+      if (/!{2,}/.test(s) || (/!/.test(s) && s.length < 60)) return EMOTIONS.panic;
+      if (/…|\.\.\./.test(s) && s.length < 80) return EMOTIONS.sad;
+      return EMOTIONS.neutral;
+    }
+    // ---------- Nhận diện nhân vật + bí danh ----------
+    const TITLE_GENDER = { 'cô':'Nữ','chị':'Nữ','bà':'Nữ','dì':'Nữ','mợ':'Nữ','thím':'Nữ','nàng':'Nữ','mụ':'Nữ','ả':'Nữ','mẹ':'Nữ',
+      'anh':'Nam','ông':'Nam','chú':'Nam','bác':'Nam','cậu':'Nam','chàng':'Nam','hắn':'Nam','gã':'Nam','thầy':'Nam','cha':'Nam','bố':'Nam','cụ':'Nam' };
+    const FEMALE_NAMES = new Set('vân lan mai hoa hương thảo trang ngọc phương dung hạnh thu hà my chi quỳnh đoan kim oanh huyền anh thư vy nhi như giao loan châu phượng tuyết xuân nga trâm ngân'.split(' '));
+    const MALE_NAMES = new Set('hùng đức tuấn minh long sơn hải phong quang trung việt khánh phúc đạt kiên cường thắng hiếu quyền triết đăng tuyên bình vinh huy trí nam an khang thịnh'.split(' '));
+    const NAME_STOP = new Set(['chương','phần','mục','trang','nhưng','rồi','thế','vậy','không','đúng','tôi','ta','mình','hôm','ngày','đêm','sáng','chiều','tối','khi','lúc','sau','trước','trong','ngoài','trên','dưới','một','hai','ba','người','giọng','tiếng','câu','lời']);
+    const SPEECH_VERB = '(?:nói|hỏi|đáp|kêu|thì thầm|hét|gào|trả lời|tiếp lời|bảo|gọi|quát|lẩm bẩm|thốt lên|reo lên|nói tiếp|hỏi tiếp|đáp lại|cười|khóc|thở dài|nức nở|rên|tiếp)';
+    const TITLE_RE = '(?:cô|chị|anh|ông|bà|chú|bác|cậu|dì|mợ|thím|nàng|chàng|hắn|thầy|mẹ|cha|bố|em|con|cháu|cụ|gã|mụ|ả)';
+    const NAME_RE = '[A-ZÀ-Ỹ][a-zà-ỹ]+(?:\\s+[A-ZÀ-Ỹ][a-zà-ỹ]+){0,2}';
+    function parseSpeakerMention(text) {
+      const t = String(text || '');
+      const pats = [
+        new RegExp('(?:^|[”"»]\\s*,?\\s*|—\\s*|\\.\\s+)(' + TITLE_RE + '\\s+)?(' + NAME_RE + ')\\s+' + SPEECH_VERB + '\\b'),
+        new RegExp('(?:^|\\.\\s+)(' + TITLE_RE + '\\s+)?(' + NAME_RE + ')\\s+' + SPEECH_VERB + '\\s*[:：]'),
+        new RegExp('(?:^|[”"»]\\s*,?\\s*|—\\s*)(nàng|chàng|hắn|cô ấy|anh ấy|chị ấy|bà ấy|ông ấy|gã|mụ|ả)\\s+' + SPEECH_VERB + '\\b', 'i')
+      ];
+      for (let i = 0; i < pats.length; i++) {
+        const m = t.match(pats[i]);
+        if (!m) continue;
+        if (i === 2) return { pronoun: m[1].toLowerCase() };
+        const title = (m[1] || '').trim().toLowerCase();
+        const name = m[2].trim();
+        const first = name.split(/\s+/)[0].toLowerCase();
+        if (NAME_STOP.has(first)) continue;
+        if (!title && name.split(/\s+/).length === 1 && NAME_STOP.has(first)) continue;
+        return { title, name };
+      }
+      return null;
+    }
+    function guessGenderAge(title, name) {
+      let gender = TITLE_GENDER[title] || '';
+      const given = String(name || '').trim().split(/\s+/).pop().toLowerCase();
+      if (!gender) {
+        if (FEMALE_NAMES.has(given) && !MALE_NAMES.has(given)) gender = 'Nữ';
+        else if (MALE_NAMES.has(given) && !FEMALE_NAMES.has(given)) gender = 'Nam';
+      }
+      let age = 'trưởng thành';
+      if (title === 'bà' || title === 'ông' || title === 'cụ') age = 'lớn tuổi';
+      if (/bé/.test(String(name || '').toLowerCase())) age = 'trẻ em';
+      return { gender, age };
+    }
+    // Thư viện kịch bản theo cuốn: nhân vật + giọng + cách đọc riêng
+    function scriptLibKey(bookId) { return 'ngsach_script16:' + bookId; }
+    function loadScriptLib(bookId) {
+      try {
+        const lib = JSON.parse(localStorage.getItem(scriptLibKey(bookId)) || 'null');
+        if (lib && lib.chars) return lib;
+      } catch (e) {}
+      return { chars: {}, pron: {}, updatedAt: 0 };
+    }
+    function saveScriptLib() {
+      const book = state.current;
+      if (!book || !state.scriptLib) return;
+      state.scriptLib.updatedAt = Date.now();
+      try { localStorage.setItem(scriptLibKey(book.id), JSON.stringify(state.scriptLib)); } catch (e) {}
+    }
+    function charIdOf(name) { return 'c:' + name.toLowerCase().replace(/\s+/g, '-'); }
+    function resolveCharacter(mention, recentIds) {
+      const lib = state.scriptLib;
+      if (mention.pronoun) {
+        // Đại từ chỉ gộp khi ngữ cảnh rõ: đúng một nhân vật gần đây hợp giới.
+        const wantF = /nàng|cô|chị|bà|mụ|ả/.test(mention.pronoun);
+        const cands = [...new Set((recentIds || []).filter((id) => {
+          const c = lib.chars[id];
+          return c && ((wantF && c.gender === 'Nữ') || (!wantF && c.gender === 'Nam'));
+        }))];
+        if (cands.length === 1) return cands[0];
+        return wantF ? 'unknown-f' : 'unknown-m';
+      }
+      const name = mention.name, title = mention.title || '';
+      const given = name.split(/\s+/).pop().toLowerCase();
+      const display = (title ? title + ' ' : '') + name;
+      // Bí danh: "cô Vân" / "Vân" / "Nguyễn Vân" cùng một người nếu tên gọi
+      // trùng và không có hai họ tên đầy đủ khác nhau cùng tên gọi.
+      let match = null;
+      for (const id of Object.keys(lib.chars)) {
+        const c = lib.chars[id];
+        if (c.generic) continue;
+        const cg = c.name.split(/\s+/).pop().toLowerCase();
+        if (cg !== given) continue;
+        const a = c.name.toLowerCase().split(/\s+/), b = name.toLowerCase().split(/\s+/);
+        const subset = a.every((x) => b.includes(x)) || b.every((x) => a.includes(x));
+        if (subset) { match = id; break; }
+        if (!match) match = id; // cùng tên gọi, họ khác: tạm ghi, xét ngữ cảnh dưới
+      }
+      if (match) {
+        const c = lib.chars[match];
+        const a = c.name.toLowerCase().split(/\s+/), b = name.toLowerCase().split(/\s+/);
+        const subset = a.every((x) => b.includes(x)) || b.every((x) => a.includes(x));
+        if (!subset && a.length > 1 && b.length > 1) {
+          // Hai người khác họ cùng tên gọi: tách riêng, không gộp bừa.
+          match = null;
+        } else {
+          if (b.length > a.length) c.name = name; // giữ họ tên đầy đủ nhất
+          if (!c.aliases.includes(display)) c.aliases.push(display);
+          const ga = guessGenderAge(title, name);
+          if (!c.gender && ga.gender) c.gender = ga.gender;
+          if (ga.age !== 'trưởng thành') c.age = ga.age;
+          return match;
+        }
+      }
+      const id = charIdOf(name);
+      if (!lib.chars[id]) {
+        const ga = guessGenderAge(title, name);
+        lib.chars[id] = { id, name, aliases: [display], gender: ga.gender, age: ga.age,
+          voiceVieneu: '', voiceMachine: '', pitchOff: 0, count: 0 };
+      } else if (!lib.chars[id].aliases.includes(display)) lib.chars[id].aliases.push(display);
+      return id;
+    }
+    function ensureGenericChars() {
+      const lib = state.scriptLib;
+      [['unknown-f', 'Người nói nữ', 'Nữ'], ['unknown-m', 'Người nói nam', 'Nam'],
+       ['unknown-1', 'Người nói 1', 'Nữ'], ['unknown-2', 'Người nói 2', 'Nam']].forEach(([id, name, gender]) => {
+        if (!lib.chars[id]) lib.chars[id] = { id, name, aliases: [], gender, age: 'trưởng thành',
+          voiceVieneu: '', voiceMachine: '', pitchOff: 0, count: 0, generic: true };
+      });
+    }
+    // Gán giọng VieNeu riêng theo giới/tuổi, tránh giọng người kể và trùng nhau khi còn lựa chọn.
+    function assignVieneuVoice(char, used) {
+      if (typeof VIENEU_VOICES === 'undefined') return '';
+      const narrator = (typeof vieneuCfg !== 'undefined') ? vieneuCfg.voice : '';
+      let pool = VIENEU_VOICES.filter((v) => !char.gender || v[2] === char.gender);
+      if (char.age === 'lớn tuổi') {
+        const calm = pool.filter((v) => /kể chuyện|đọc truyện/.test(v[4]));
+        if (calm.length) pool = calm;
+      }
+      const fresh = pool.filter((v) => v[0] !== narrator && !used.has(v[0]));
+      const pickFrom = fresh.length ? fresh : pool.filter((v) => v[0] !== narrator);
+      if (!pickFrom.length) return narrator;
+      let h = 0; const s = char.id + char.name;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+      const v = pickFrom[h % pickFrom.length];
+      used.add(v[0]);
+      return v[0];
+    }
+    function finalizeCharVoices() {
+      const lib = state.scriptLib;
+      if (!lib) return;
+      const used = new Set();
+      Object.values(lib.chars).filter((c) => c.count > 0).forEach((c) => { if (c.voiceVieneu) used.add(c.voiceVieneu); });
+      Object.values(lib.chars).forEach((c) => {
+        if (c.count > 0 && !c.voiceVieneu) c.voiceVieneu = assignVieneuVoice(c, used);
+        if (!c.pitchOff) {
+          let h = 0; for (let i = 0; i < c.id.length; i++) h = ((h << 5) + h + c.id.charCodeAt(i)) >>> 0;
+          c.pitchOff = ((h % 31) - 15) / 100; // -0.15..+0.15 cho giọng máy
+        }
+      });
+    }
+    // Quét toàn cuốn: mỗi câu -> {speaker, emotion}; chương mục lục -> noise.
+    function analyzeBookScript(book) {
+      state.scriptLib = loadScriptLib(book.id);
+      ensureGenericChars();
+      Object.values(state.scriptLib.chars).forEach((c) => { c.count = 0; });
+      state.scriptMaps = [];
+      state.noiseSets = [];
+      let lastSpeakers = [];   // id nhân vật thoại gần đây (mới nhất cuối)
+      let unknownTurn = 0;
+      let gapParas = 99;       // số đoạn dẫn từ lượt thoại trước
+      book.chapters.forEach((ch) => {
+        // Header/footer lặp trong chương
+        const freq = new Map();
+        ch.paragraphs.forEach((p) => p.forEach((s) => {
+          const k = String(s).trim().toLowerCase();
+          freq.set(k, (freq.get(k) || 0) + 1);
+        }));
+        const repeated = new Set([...freq.entries()].filter(([, n]) => n >= 3).map(([k]) => k));
+        // Chương mục lục: đa số đoạn là dòng mục lục
+        const tocParas = ch.paragraphs.filter((p) =>
+          p.length && p.every((s) => isNoiseSentence(s, null) || /^(chương|phần|hồi|quyển)\s+[\dIVXLC]+/i.test(String(s).trim()))).length;
+        const isTocChapter = ch.paragraphs.length >= 4 && tocParas / ch.paragraphs.length >= 0.6;
+        const map = [];
+        const noise = new Set();
+        let gi = 0;
+        ch.paragraphs.forEach((p, pi) => {
+          const kind = paraKindOf(ch, p, pi);
+          const paraText = p.join(' ');
+          const isDialoguePara = kind === 'dialogue' || /[“"«]/.test(paraText) ||
+            /^\s*[—\-–]\s+\S/.test(paraText);
+          let speaker = 'narrator';
+          if (isDialoguePara) {
+            const mention = parseSpeakerMention(paraText);
+            if (mention) speaker = resolveCharacter(mention, lastSpeakers.slice(-6));
+            else if (lastSpeakers.length >= 2 && gapParas <= 2) {
+              // Hội thoại qua lại không ghi tên: luân phiên hai người gần nhất.
+              const recent = [...new Set(lastSpeakers.slice(-4))];
+              speaker = recent.find((id) => id !== lastSpeakers[lastSpeakers.length - 1]) || recent[0];
+            } else {
+              speaker = unknownTurn % 2 === 0 ? 'unknown-1' : 'unknown-2';
+              unknownTurn++;
+            }
+            if (speaker !== 'narrator') {
+              lastSpeakers.push(speaker);
+              if (lastSpeakers.length > 12) lastSpeakers.shift();
+              const c = state.scriptLib.chars[speaker];
+              if (c) c.count++;
+            }
+            gapParas = 0;
+          } else gapParas++;
+          p.forEach((s) => {
+            const idx = gi++;
+            if (isTocChapter || isNoiseSentence(s, repeated)) noise.add(idx);
+            const attributionOnly = isDialoguePara &&
+              new RegExp('^[—\\-–]?\\s*(?:' + TITLE_RE + '\\s+)?' + NAME_RE + '\\s+' + SPEECH_VERB + '\\s*\\.?$').test(String(s).trim());
+            const hasQuote = /[“"«]/.test(s) || /^\s*[—\-–]/.test(String(s));
+            const sp = (isDialoguePara && !attributionOnly && (kind === 'dialogue' || hasQuote)) ? speaker : 'narrator';
+            map[idx] = { speaker: sp, emotion: detectEmotion(s, isDialoguePara ? paraText : '') };
+          });
+        });
+        state.scriptMaps.push(map);
+        state.noiseSets.push(noise);
+      });
+      finalizeCharVoices();
+      saveScriptLib();
+    }
+    function scriptEntryAt(idx) {
+      const book = state.current;
+      if (!book || !state.scriptMaps) return null;
+      const map = state.scriptMaps[book.position.ch] || [];
+      return map[idx] || null;
+    }
+    function isSkippedSentence(idx) {
+      if (!listenPrefs.skipNoise) return false;
+      const book = state.current;
+      if (!book || !state.noiseSets) return false;
+      const set = state.noiseSets[book.position.ch];
+      return !!(set && set.has(idx));
+    }
+    function speakerVoiceVieneu(idx) {
+      if (!listenPrefs.script) return (typeof vieneuCfg !== 'undefined') ? vieneuCfg.voice : '';
+      const e = scriptEntryAt(idx);
+      if (!e || e.speaker === 'narrator') return vieneuCfg.voice;
+      const c = state.scriptLib && state.scriptLib.chars[e.speaker];
+      return (c && c.voiceVieneu) || vieneuCfg.voice;
+    }
+    function applyBookPron(text) {
+      const pron = (state.scriptLib && state.scriptLib.pron) || {};
+      let t = String(text || '');
+      Object.keys(pron).sort((a, b) => b.length - a.length).forEach((name) => {
+        const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        t = t.replace(new RegExp('(?<![\\p{L}])' + esc + '(?![\\p{L}])', 'giu'), pron[name]);
+      });
+      return t;
+    }
+    // ---------- Panel kịch bản + cài đặt nghe 1.6 ----------
+    function renderListen16() {
+      const sc = $('#scriptChips');
+      if (sc) sc.innerHTML =
+        '<button class="chip' + (listenPrefs.script ? ' on' : '') + '" data-l16="script" type="button">🎭 Đa giọng: ' + (listenPrefs.script ? 'Bật' : 'Tắt') + '</button>' +
+        '<button class="chip' + (listenPrefs.emotion ? ' on' : '') + '" data-l16="emotion" type="button">Cảm xúc: ' + (listenPrefs.emotion ? 'Bật' : 'Tắt') + '</button>' +
+        '<button class="chip' + (listenPrefs.skipNoise ? ' on' : '') + '" data-l16="skipNoise" type="button">Bỏ phần thừa: ' + (listenPrefs.skipNoise ? 'Bật' : 'Tắt') + '</button>';
+      const pc = $('#pauseChips');
+      if (pc) pc.innerHTML = [['it', 'Nghỉ ít'], ['vua', 'Nghỉ vừa'], ['nhieu', 'Nghỉ nhiều']].map(([v, label]) =>
+        '<button class="chip' + (listenPrefs.pauseLevel === v ? ' on' : '') + '" data-pause="' + v + '" type="button">' + label + '</button>').join('');
+      renderScriptChars();
+    }
+    function renderScriptChars() {
+      const box = $('#scriptChars');
+      if (!box) return;
+      const book = state.current;
+      if (!book || !state.scriptLib) { box.innerHTML = '<p class="voice-note">Mở một cuốn sách để Luna dựng kịch bản nhân vật cho cuốn đó.</p>'; return; }
+      const chars = Object.values(state.scriptLib.chars).filter((c) => c.count > 0)
+        .sort((a, b) => b.count - a.count).slice(0, 24);
+      const narratorName = (typeof vieneuOn === 'function' && vieneuOn() && typeof vieneuCurrentVoice === 'function')
+        ? vieneuVoiceLabel(vieneuCurrentVoice()) : 'giọng máy đang chọn';
+      let html = '<div class="char-row"><span class="char-name">🎙 Người kể</span><span class="char-meta">' + escapeHTML(narratorName) + '</span></div>';
+      if (!chars.length) html += '<p class="voice-note">Chưa thấy thoại có tên nhân vật trong cuốn này — Luna vẫn phân biệt lượt thoại bằng giọng/cao độ khác nhau.</p>';
+      const useVieneu = typeof vieneuOn === 'function' && vieneuOn();
+      chars.forEach((c) => {
+        const alias = c.aliases && c.aliases.length > 1 ? ' · bí danh: ' + c.aliases.join(', ') : '';
+        const meta = [c.gender, c.age, c.count + ' lượt thoại'].filter(Boolean).join(' · ') + alias;
+        let opts = '';
+        if (useVieneu && typeof VIENEU_VOICES !== 'undefined') {
+          opts = VIENEU_VOICES.map((v) => '<option value="' + v[0] + '"' + (v[0] === c.voiceVieneu ? ' selected' : '') + '>' + escapeHTML(vieneuVoiceLabel(v)) + '</option>').join('');
+        } else {
+          opts = '<option value="">Giọng máy + cao độ riêng</option>' + visibleVoices().map((v) =>
+            '<option value="' + escapeHTML(v.voiceURI) + '"' + (v.voiceURI === c.voiceMachine ? ' selected' : '') + '>' + escapeHTML(friendlyVoiceLabel(v)) + '</option>').join('');
+        }
+        html += '<div class="char-row"><span class="char-name">' + escapeHTML(c.name) + '</span>' +
+          '<span class="char-meta">' + escapeHTML(meta) + '</span>' +
+          '<select class="char-voice" data-char="' + escapeHTML(c.id) + '" aria-label="Giọng cho ' + escapeHTML(c.name) + '">' + opts + '</select></div>';
+      });
+      box.innerHTML = html;
+      box.querySelectorAll('.char-voice').forEach((sel) => sel.addEventListener('change', () => {
+        const c = state.scriptLib.chars[sel.getAttribute('data-char')];
+        if (!c) return;
+        if (useVieneu) c.voiceVieneu = sel.value; else c.voiceMachine = sel.value;
+        saveScriptLib();
+        if (typeof cancelVieneuPrefetch === 'function') cancelVieneuPrefetch();
+        toast('Đã đổi giọng cho ' + c.name + ' — Luna nhớ riêng cho cuốn này.');
+        if (state.playing) playFromCurrent();
+      }));
+    }
+    (function initListen16UI() {
+      const sc = $('#scriptChips'), pc = $('#pauseChips');
+      if (sc) sc.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-l16]');
+        if (!chip) return;
+        const k = chip.getAttribute('data-l16');
+        listenPrefs[k] = !listenPrefs[k];
+        saveListenPrefs(); renderListen16();
+        if (state.current) analyzeBookScript(state.current);
+        renderScriptChars();
+        if (typeof cancelVieneuPrefetch === 'function') cancelVieneuPrefetch();
+        if (state.playing) playFromCurrent();
+      });
+      if (pc) pc.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-pause]');
+        if (!chip) return;
+        listenPrefs.pauseLevel = chip.getAttribute('data-pause');
+        saveListenPrefs(); renderListen16();
+      });
+      const replay = $('#btnReplaySent');
+      if (replay) replay.addEventListener('click', () => {
+        if (state.current) gotoSentence(state.current.position.sent, true);
+      });
+      const fix = $('#btnFixPron');
+      if (fix) fix.addEventListener('click', () => openPronSheet());
+      renderListen16();
+    })();
+    // ---------- Sửa cách đọc ngay tại câu ----------
+    let pronScope = 'book';
+    function openPronSheet() {
+      const book = state.current;
+      const sent = book ? (state.flat[book.position.sent] || '') : '';
+      const el = $('#pronSentText');
+      if (el) el.textContent = sent;
+      const wordEl = $('#pronWord'), readEl = $('#pronRead');
+      if (wordEl && !wordEl.value) {
+        const cap = sent.match(/[A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹ][a-zà-ỹ]+)?/);
+        wordEl.value = cap ? cap[0] : '';
+      }
+      if (readEl) readEl.value = '';
+      renderPronScope();
+      openSheet('pronSheet');
+    }
+    function renderPronScope() {
+      const box = $('#pronScopeChips');
+      if (!box) return;
+      box.innerHTML = [['book', 'Chỉ cuốn này'], ['global', 'Mọi cuốn sách']].map(([v, label]) =>
+        '<button class="chip' + (pronScope === v ? ' on' : '') + '" data-pronscope="' + v + '" type="button">' + label + '</button>').join('');
+      box.querySelectorAll('[data-pronscope]').forEach((b) => b.addEventListener('click', () => {
+        pronScope = b.getAttribute('data-pronscope'); renderPronScope();
+      }));
+    }
+    (function initPronSheet() {
+      const save = $('#btnPronSave');
+      if (!save) return;
+      save.addEventListener('click', async () => {
+        const word = ($('#pronWord').value || '').trim();
+        const read = ($('#pronRead').value || '').trim();
+        if (!word || !read) { toast('Linh ghi cả từ/tên và cách đọc nhé.'); return; }
+        if (pronScope === 'book' && state.current && state.scriptLib) {
+          state.scriptLib.pron[word.toLowerCase()] = read;
+          saveScriptLib();
+        } else {
+          const lines = (state.pronText || '').split('\n').filter((l) =>
+            l.split('=')[0].trim().toLowerCase() !== word.toLowerCase());
+          lines.push(word + '=' + read);
+          state.pronText = lines.join('\n');
+          setCustomPron(state.pronText);
+          const inp = $('#pronInput'); if (inp) inp.value = state.pronText;
+          await saveDisplayPrefs();
+        }
+        if (typeof purgeVieneuCacheForWord === 'function') purgeVieneuCacheForWord(word);
+        if (typeof cancelVieneuPrefetch === 'function') cancelVieneuPrefetch();
+        closeSheet('pronSheet');
+        toast('Đã nhớ: “' + word + '” đọc là “' + read + '” — nghe lại ngay từ câu này nhé.');
+        if (state.current) gotoSentence(state.current.position.sent, true);
+      });
+      // Nhấn giữ một câu để sửa cách đọc; chạm thường vẫn nghe lại từ câu đó.
+      const reader = $('#reader');
+      if (!reader) return;
+      let pressTimer = null, longPressed = false;
+      reader.addEventListener('pointerdown', (e) => {
+        const span = e.target.closest('.sent');
+        if (!span) return;
+        longPressed = false;
+        pressTimer = setTimeout(() => {
+          longPressed = true;
+          const i = parseInt(span.getAttribute('data-i'), 10);
+          if (state.current && !isNaN(i)) state.current.position.sent = i;
+          openPronSheet();
+        }, 550);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) =>
+        reader.addEventListener(ev, () => { if (pressTimer) clearTimeout(pressTimer); }));
+      reader.addEventListener('click', (e) => {
+        if (longPressed) { e.stopPropagation(); e.preventDefault(); longPressed = false; }
+      }, true);
+    })();
+    // Điều khiển từ thông báo/màn hình khoá/tai nghe (native) + hẹn giờ native.
+    window.__lunaControl = function (action) {
+      if (!state.current) return;
+      if (action === 'play') { if (!state.playing) playFromCurrent(); }
+      else if (action === 'pause' || action === 'stop') {
+        if (state.playing) { state.userStopped = true; stopPlayback(); savePosition(true); }
+      } else if (action === 'next') gotoSentence(state.current.position.sent + 1, state.playing);
+      else if (action === 'prev') gotoSentence(state.current.position.sent - 1, state.playing);
+      else if (action === 'sleep') {
+        if (state.playing) {
+          state.stopAfterSentence = true;
+          state.stopAfterIdx = state.current.position.sent;
+          state.timerEndsAt = 0;
+          state.settings.timerMinutes = 0;
+          dbSaveSettings(state.settings).catch(() => {});
+          renderTimerChips();
+        }
+      }
+    };
+    function checkSleepTimer() {
+      if (state.timerEndsAt && Date.now() >= state.timerEndsAt && state.playing) {
+        state.timerEndsAt = 0;
+        state.stopAfterSentence = true;
+        state.stopAfterIdx = state.current ? state.current.position.sent : null;
+        state.settings.timerMinutes = 0;
+        dbSaveSettings(state.settings).catch(() => {});
+        renderTimerChips();
+        const el = $('#timerLeft'); if (el) el.textContent = '';
+      }
+    }
+    function nativeSleepTimer(ms) {
+      try {
+        if (window.LunaNative && LunaNative.setSleepTimerMs) LunaNative.setSleepTimerMs(Math.max(0, Math.round(ms || 0)));
+      } catch (e) {}
+    }
+    window.__lunaScript16 = { isNoiseSentence, cleanSpeechText, detectEmotion, parseSpeakerMention,
+      guessGenderAge, pauseMsBetween, EMOTIONS, listenPrefs };
+
     // Dựng một lượt đọc bắt đầu tại câu startIdx, không vượt quá
     // limitEnd và khôngข้าม ranh giới đoạn văn (để đọc
     // theo vai luôn đúng lượt). Trả {start, end, indices, offsets, text}
@@ -3543,7 +4163,13 @@ service cloud.firestore {
       let end = startIdx + 1;
       const lang = state.current ? state.current.lang : 'vi';
       let len = normalizeForSpeech(state.flat[startIdx], lang).length;
+      const startEntry = scriptEntryAt(startIdx);
       while (len < CHUNK_TARGET) {
+        if (end < hardLimit && isSkippedSentence(end)) break;
+        const ne = scriptEntryAt(end);
+        if (listenPrefs.script && startEntry && ne && ne.speaker !== startEntry.speaker) break;
+        if (listenPrefs.emotion && startEntry && ne && ne.emotion.label !== startEntry.emotion.label) break;
+        if (listenPrefs.script && startEntry && startEntry.speaker !== 'narrator') break;
         if (end >= hardEnd) {
           // Hết đoạn văn thường mà lượt còn ngắn: nối sang đoạn văn thường
           // kế tiếp cho đỡ ngắt giật. Không nối qua hội thoại/tiêu đề để
@@ -3566,7 +4192,10 @@ service cloud.firestore {
         indices.push(i); offsets.push(acc); parts.push(nt);
         acc += nt.length + 1;
       }
-      return { start: startIdx, end, indices, offsets, text: parts.join(' '), ended: false, started: false, gotBoundary: false, timers: [] };
+      return { start: startIdx, end, indices, offsets, text: parts.join(' '), ended: false, started: false, gotBoundary: false, timers: [],
+        speaker: startEntry ? startEntry.speaker : 'narrator',
+        emotion: startEntry ? startEntry.emotion : EMOTIONS.neutral,
+        voiceVieneu: speakerVoiceVieneu(startIdx) };
     }
 
     function clearHlTimers() {
@@ -3582,8 +4211,312 @@ service cloud.firestore {
       state.qActive = null;
     }
 
-    // Điểm vào đọc duy nhất: hàng đợi mượt xếp sẵn các lượt tiếp theo.
+
+    /* ============================================================
+       VieNeu TTS (máy chủ riêng của Linh): sinh audio thật 48 kHz,
+       tải trước 2 đoạn, đệm trong bộ nhớ + Cache Storage để nghe
+       lại không phải sinh lại. Lỗi máy chủ/mạng -> tự quay về
+       giọng máy Android (speechSynthesis / TTS native trong APK).
+       Cấu hình lưu localStorage riêng, không động vào sách/tiến độ.
+       ============================================================ */
+    const VIENEU_VOICES = [
+["hai_dang", "Hải Đăng", "Nam", "Bắc", "tự nhiên"],
+["adam_bua", "Adam bựa", "Nam", "Bắc", "tự nhiên"],
+["thien_minh", "Thiện Minh", "Nam", "Bắc", "kể chuyện"],
+["thien_tam_duc", "Thiền Tâm Đức", "Nam", "Bắc", "kể chuyện"],
+["huu_duc", "Hữu Đức", "Nam", "Bắc", "tin tức"],
+["minh_duc", "Minh Đức", "Nam", "Bắc", "tin tức"],
+["pham_tuyen", "Phạm Tuyên", "Nam", "Bắc", "tự nhiên"],
+["quang_minh", "Quang Minh", "Nam", "Bắc", "tin tức"],
+["quoc_tuan", "Quốc Tuấn", "Nam", "Bắc", "tự nhiên"],
+["thanh_binh", "Thanh Bình", "Nam", "Bắc", "kể chuyện"],
+["tien_dat", "Tiến Đạt", "Nam", "Bắc", "tự nhiên"],
+["xuan_vinh", "Xuân Vĩnh", "Nam", "Bắc", "tự nhiên"],
+["truc_ly", "Trúc Ly", "Nữ", "Bắc", "tự nhiên"],
+["mai_anh", "Mai Anh", "Nữ", "Bắc", "tin tức"],
+["ngoc_huyen", "Ngọc Huyền", "Nữ", "Bắc", "tự nhiên"],
+["bao_trang", "Bảo Trang", "Nữ", "Bắc", "tự nhiên"],
+["ha_my", "Hà My", "Nữ", "Bắc", "tự nhiên"],
+["mai_chi", "Mai Chi", "Nữ", "Bắc", "tự nhiên"],
+["ngoc_linh", "Ngọc Linh", "Nữ", "Bắc", "kể chuyện"],
+["quynh_anh", "Quỳnh Anh", "Nữ", "Bắc", "đọc truyện"],
+["doan_trang", "Đoan Trang", "Nữ", "Bắc", "tự nhiên"],
+["quang_son", "Quang Sơn", "Nam", "Trung", "tự nhiên"],
+["ngoc_tran", "Ngọc Trân", "Nữ", "Trung", "tự nhiên"],
+["adam", "Adam", "Nam", "Nam", "tự nhiên"],
+["gia_huy", "Gia Huy", "Nam", "Nam", "kể chuyện"],
+["minh_triet", "Minh Triết", "Nam", "Nam", "tin tức"],
+["thai_son", "Thái Sơn", "Nam", "Nam", "kể chuyện"],
+["duc_tri", "Đức Trí", "Nam", "Nam", "đọc truyện"],
+["thuy_dung", "Thùy Dung", "Nữ", "Nam", "tin tức"],
+["kim_oanh", "Kim Oanh", "Nữ", "Nam", "đọc truyện"],
+["kim_thanh", "Kim Thanh", "Nữ", "Nam", "đọc truyện"],
+["my_duyen", "Mỹ Duyên", "Nữ", "Nam", "đọc truyện"],
+["thuc_doan", "Thục Đoan", "Nữ", "Nam", "kể chuyện"]
+    ];
+    const VIENEU_LOCAL = 'http://127.0.0.1:18080';
+    const vieneuCfg = (() => {
+      const local = false; // bản web: giọng máy, VieNeu chỉ có trong APK
+      try { const c = Object.assign({ enabled:local, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }, JSON.parse(localStorage.getItem('nghesach_vieneu') || '{}'));
+        if (local && !c.server) c.server = VIENEU_LOCAL; return c; }
+      catch (e) { return { enabled:local, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }; }
+    })();
+    function vieneuSave() { try { localStorage.setItem('nghesach_vieneu', JSON.stringify(vieneuCfg)); } catch (e) {} }
+    function vieneuBase() { return (vieneuCfg.server || '').trim().replace(/\/+$/, '').replace(/\/v1$/, ''); }
+    function vieneuOn() { return !!(vieneuCfg.enabled && vieneuBase()); }
+    let vieneuAudio = null, vieneuUrl = null, vieneuFailedAt = 0;
+    const vieneuCache = new Map(); // key = giọng + hash text; tốc độ áp lúc phát nên đổi tốc độ không sinh lại
+    const vieneuCtl = new Map();
+    const vieneuTextByKey = new Map();
+    let vieneuPlayingKey = '';
+    function vieneuKey(text, voice) {
+      const v = voice || vieneuCfg.voice;
+      let h = 5381; const t = v + '|' + text;
+      for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
+      return 'vieneu-' + v + '-' + h.toString(36) + '-' + text.length;
+    }
+    function cancelVieneuPrefetch() {
+      vieneuCtl.forEach((ctl, key) => { if (key !== vieneuPlayingKey) { try { ctl.abort(); } catch (e) {} } });
+    }
+    async function purgeVieneuCacheForWord(word) {
+      const w = String(word || '').toLowerCase();
+      if (!w) return;
+      vieneuTextByKey.forEach((text, key) => {
+        if (text.toLowerCase().includes(w)) { vieneuCache.delete(key); vieneuTextByKey.delete(key); }
+      });
+      try {
+        if (window.caches) {
+          const c = await caches.open('nghe-sach-vieneu-audio-v1');
+          const keys = await c.keys();
+          for (const req of keys) {
+            const hit = await c.match(req);
+            const txt = hit && hit.headers.get('x-luna-text');
+            if (txt && decodeURIComponent(txt).toLowerCase().includes(w)) await c.delete(req);
+          }
+        }
+      } catch (e) {}
+    }
+    async function vieneuFetch(text, voice) {
+      const v = voice || vieneuCfg.voice;
+      const key = vieneuKey(text, v);
+      vieneuTextByKey.set(key, text);
+      if (vieneuCache.has(key)) return vieneuCache.get(key);
+      const job = (async () => {
+        // Đệm bền: nghe lại đoạn cũ không sinh lại (Cache Storage, nếu có)
+        try {
+          if (window.caches) {
+            const c = await caches.open('nghe-sach-vieneu-audio-v1');
+            const hit = await c.match('/' + key);
+            if (hit) return await hit.blob();
+          }
+        } catch (e) {}
+        const ctl = new AbortController();
+        vieneuCtl.set(key, ctl);
+        const to = setTimeout(() => ctl.abort(), 90000);
+        try {
+          const r = await fetch(vieneuBase() + '/v1/audio/speech', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ voice: v, input: text, response_format: 'wav' }),
+            signal: ctl.signal
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const blob = await r.blob();
+          if (!blob.size) throw new Error('audio rỗng');
+          try {
+            if (window.caches) {
+              const c = await caches.open('nghe-sach-vieneu-audio-v1');
+              await c.put('/' + key, new Response(blob.slice(0), { headers: { 'Content-Type': blob.type || 'audio/wav', 'x-luna-text': encodeURIComponent(text.slice(0, 300)) } }));
+            }
+          } catch (e) {}
+          return blob;
+        } finally { clearTimeout(to); vieneuCtl.delete(key); }
+      })();
+      vieneuCache.set(key, job);
+      job.catch(() => vieneuCache.delete(key));
+      if (vieneuCache.size > 48) { const k = vieneuCache.keys().next().value; if (k !== key) vieneuCache.delete(k); }
+      return job;
+    }
+    function vieneuNativeKeepAlive(on) {
+      try {
+        if (window.LunaNative && on && LunaNative.startAudioKeepAlive) LunaNative.startAudioKeepAlive();
+        if (window.LunaNative && !on && LunaNative.stopAudioKeepAlive) LunaNative.stopAudioKeepAlive();
+      } catch (e) {}
+    }
+    function vieneuStopAudio() {
+      if (vieneuAudio) { try { vieneuAudio.pause(); vieneuAudio.removeAttribute('src'); vieneuAudio.load(); } catch (e) {} vieneuAudio = null; }
+      if (vieneuUrl) { try { URL.revokeObjectURL(vieneuUrl); } catch (e) {} vieneuUrl = null; }
+      vieneuNativeKeepAlive(false);
+    }
+    function vieneuFallback(seq, why) {
+      vieneuFailedAt = Date.now();
+      toast('VieNeu chưa nối được (' + why + ') — Luna quay về giọng máy Android, nghe tiếp đúng câu này nhé.', 5200);
+      const el = $('#vieneuStatus'); if (el) el.textContent = 'VieNeu lỗi: ' + why + '. Đang nghe bằng giọng máy Android. Kiểm tra máy chủ/Wi-Fi rồi bấm Nghe lại.';
+      if (seq === state.speakSeq && state.playing) startQueued(seq);
+    }
+    function prefetchVieneuAhead(fromIdx, count) {
+      const book = state.current;
+      if (!book) return;
+      let idx = fromIdx, made = 0;
+      while (made < count && idx < state.flat.length) {
+        while (idx < state.flat.length && isSkippedSentence(idx)) idx++;
+        if (idx >= state.flat.length) break;
+        const nc = buildChunkAt(idx, state.flat.length);
+        if (!nc) break;
+        if (nc.text) { vieneuFetch(nc.text, nc.voiceVieneu).catch(() => {}); made++; }
+        idx = nc.end;
+      }
+      if (made < count && book.position.ch < book.chapters.length - 1 && !state.stopAtChapterEnd) {
+        const savedFlat = state.flat, savedRanges = state.paraRanges, savedCh = book.position.ch;
+        try {
+          book.position.ch = savedCh + 1;
+          state.flat = flatOf(book, book.position.ch);
+          buildParaRanges(book.chapters[book.position.ch]);
+          let nIdx = 0;
+          while (made < count && nIdx < state.flat.length) {
+            while (nIdx < state.flat.length && isSkippedSentence(nIdx)) nIdx++;
+            if (nIdx >= state.flat.length) break;
+            const nc = buildChunkAt(nIdx, state.flat.length);
+            if (!nc) break;
+            if (nc.text) { vieneuFetch(nc.text, nc.voiceVieneu).catch(() => {}); made++; }
+            nIdx = nc.end;
+          }
+        } catch (e) {} finally {
+          book.position.ch = savedCh;
+          state.flat = savedFlat;
+          state.paraRanges = savedRanges;
+        }
+      }
+    }
+    async function vieneuStart(seq) {
+      const book = state.current;
+      if (!book || seq !== state.speakSeq) return;
+      resetQueue();
+      let idx = book.position.sent;
+      if (state.flat[idx] == null) { advanceChapterOrStop(seq); return; }
+      markCurrent(true);
+      vieneuNativeKeepAlive(true); // APK: foreground service + wake lock giữ phát tắt màn hình
+      while (seq === state.speakSeq && state.playing) {
+        while (idx < state.flat.length && isSkippedSentence(idx)) idx++;
+        if (idx >= state.flat.length) { advanceChapterOrStop(seq); return; }
+        if (book.position.sent !== idx) { book.position.sent = idx; markCurrent(false); savePosition(); }
+        const chunk = buildChunkAt(idx, state.flat.length);
+        if (!chunk || !chunk.text) { idx++; continue; }
+        vieneuPlayingKey = vieneuKey(chunk.text, chunk.voiceVieneu);
+        prefetchVieneuAhead(chunk.end, 4);
+        let blob;
+        try { blob = await vieneuFetch(chunk.text, chunk.voiceVieneu); }
+        catch (e) { if (seq === state.speakSeq && state.playing) vieneuFallback(seq, (e && e.message) || 'mất mạng'); return; }
+        if (seq !== state.speakSeq || !state.playing) return;
+        const played = await new Promise((resolve) => {
+          vieneuStopAudio(); vieneuNativeKeepAlive(true);
+          const a = new Audio(); vieneuAudio = a;
+          vieneuUrl = URL.createObjectURL(blob);
+          a.src = vieneuUrl;
+          const em = chunk.emotion || EMOTIONS.neutral;
+          a.playbackRate = (state.settings.rate || 1.25) * (em.rateMul || 1);
+          a.volume = Math.max(0.05, Math.min(1, fadeVolume() * (em.vol || 1)));
+          try { a.preservesPitch = !(em.pitch && Math.abs(em.pitch - 1) > 0.08); } catch (e) {}
+          let done = false;
+          const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
+          a.onended = () => finish(true);
+          a.onerror = () => finish(false);
+          a.onplay = () => {
+            noteSpeechProgress();
+            advanceHighlight(chunk.start, seq, true);
+            // Tô sáng dần các câu trong đoạn theo tỉ lệ độ dài
+            const dur = (a.duration && isFinite(a.duration)) ? a.duration * 1000 / Math.max(a.playbackRate, 0.1) : chunk.text.length * 70;
+            for (let k = 1; k < chunk.indices.length; k++) {
+              const sentIdx = chunk.indices[k];
+              const id = setTimeout(() => { if (seq === state.speakSeq) advanceHighlight(sentIdx, seq, false); }, Math.max(60, (chunk.offsets[k] / Math.max(chunk.text.length, 1)) * dur));
+              state.hlTimers.push(id);
+            }
+          };
+          a.play().catch(() => finish(false));
+        });
+        clearHlTimers();
+        if (seq !== state.speakSeq || !state.playing) return;
+        if (!played) { vieneuFallback(seq, 'không phát được audio'); return; }
+        checkSleepTimer();
+        if (state.stopAfterSentence) {
+          state.stopAfterSentence = false; state.stopAfterIdx = null;
+          stopPlayback(); toast('Đã hết giờ hẹn, Luna dừng đọc tại đây nhé. Chúc Linh thư giãn!'); return;
+        }
+        if (book.position.sent < chunk.end) book.position.sent = Math.min(chunk.end, Math.max(state.flat.length - 1, 0));
+        markCurrent(false); savePosition();
+        idx = chunk.end;
+        const atChapterEnd = idx >= state.flat.length;
+        let nextIdx = idx;
+        while (nextIdx < state.flat.length && isSkippedSentence(nextIdx)) nextIdx++;
+        const pauseMs = pauseMsBetween(chunk.end - 1, Math.min(nextIdx, state.flat.length - 1), atChapterEnd || nextIdx >= state.flat.length);
+        if (pauseMs > 0 && seq === state.speakSeq && state.playing) {
+          await new Promise((r) => setTimeout(r, pauseMs));
+          if (seq !== state.speakSeq || !state.playing) return;
+          checkSleepTimer();
+          if (state.stopAfterSentence) {
+            state.stopAfterSentence = false; state.stopAfterIdx = null;
+            stopPlayback(); toast('Đã hết giờ hẹn, Luna dừng đọc tại đây nhé. Chúc Linh thư giãn!'); return;
+          }
+        }
+        if (idx >= state.flat.length) { advanceChapterOrStop(seq); return; }
+      }
+    }
+    function vieneuVoiceLabel(v){ return (v[2]==='Nam'?'♂ NAM':'♀ NỮ') + ' · miền ' + v[3] + ' — ' + v[1] + ' (' + v[4] + ')'; }
+    function vieneuCurrentVoice(){ return VIENEU_VOICES.find(v=>v[0]===vieneuCfg.voice) || VIENEU_VOICES[0]; }
+    function renderVieneu() {
+      const chips = $('#vieneuChips'); if (!chips) return;
+      chips.innerHTML =
+        '<button class="chip' + (!vieneuCfg.enabled ? ' on' : '') + '" data-vieneu="0" type="button">Giọng máy</button>' +
+        '<button class="chip' + (vieneuCfg.enabled ? ' on' : '') + '" data-vieneu="1" type="button">VieNeu Server</button>';
+      chips.querySelectorAll('[data-vieneu]').forEach((b) => b.addEventListener('click', () => {
+        vieneuCfg.enabled = b.getAttribute('data-vieneu') === '1'; cancelVieneuPrefetch(); vieneuSave(); renderVieneu(); renderScriptChars();
+        if (state.playing) playFromCurrent();
+      }));
+      const srv = $('#vieneuServer'); if (srv && srv.value !== vieneuCfg.server) srv.value = vieneuCfg.server;
+      const sel = $('#vieneuVoice');
+      if (sel && !sel.options.length) {
+        const groups = [['Nam','Bắc'],['Nữ','Bắc'],['Nam','Trung'],['Nữ','Trung'],['Nam','Nam'],['Nữ','Nam']];
+        sel.innerHTML = groups.map(g => {
+          const list = VIENEU_VOICES.filter(v => v[2]===g[0] && v[3]===g[1]);
+          if (!list.length) return '';
+          return '<optgroup label="' + (g[0]==='Nam'?'♂ Giọng NAM':'♀ Giọng NỮ') + ' · miền ' + g[1] + ' (' + list.length + ' giọng)">' +
+            list.map(v => '<option value="' + v[0] + '">' + vieneuVoiceLabel(v) + '</option>').join('') + '</optgroup>';
+        }).join('');
+      }
+      if (sel) sel.value = vieneuCfg.voice;
+      const info = $('#vieneuVoiceInfo');
+      if (info) { const v = vieneuCurrentVoice(); info.textContent = 'Đang chọn: ' + vieneuVoiceLabel(v) + '. Bấm “Nghe thử giọng” để nghe mẫu.'; }
+    }
+    (function initVieneuUI() {
+      const srv = $('#vieneuServer'), sel = $('#vieneuVoice');
+      if (!srv || !sel) return;
+      renderVieneu();
+      srv.addEventListener('change', () => { vieneuCfg.server = srv.value.trim(); vieneuSave(); });
+      sel.addEventListener('change', () => { vieneuCfg.voice = sel.value; cancelVieneuPrefetch(); vieneuSave(); renderVieneu(); renderScriptChars(); if (state.playing && vieneuOn()) playFromCurrent(); });
+      $('#vieneuTest').addEventListener('click', async () => {
+        vieneuCfg.server = srv.value.trim(); vieneuSave();
+        const el = $('#vieneuStatus');
+        if (!vieneuBase()) { el.textContent = 'Địa chỉ VieNeu trên máy là http://127.0.0.1:18080 nhé.'; return; }
+        el.textContent = 'Đang kiểm tra máy chủ VieNeu…';
+        try {
+          const r = await fetch(vieneuBase() + '/health');
+          el.textContent = r.ok ? 'Máy chủ VieNeu sẵn sàng. Bật “VieNeu trên máy” rồi bấm Nghe nhé.' : 'Máy chủ trả HTTP ' + r.status + ' — kiểm tra lại địa chỉ/cổng.';
+        } catch (e) { el.textContent = 'Chưa nối được máy chủ: ' + e.message + '. Lần đầu cần Wi-Fi tải model 179 MB, chờ vài phút rồi thử lại nhé.'; }
+      });
+      $('#vieneuPreview').addEventListener('click', async () => {
+        vieneuCfg.server = srv.value.trim(); vieneuCfg.voice = sel.value; vieneuSave();
+        const el = $('#vieneuStatus'); el.textContent = 'Đang sinh giọng nghe thử…';
+        try {
+          const v = vieneuCurrentVoice(); const blob = await vieneuFetch('Xin chào Linh, tôi là ' + v[1] + ', giọng ' + v[2].toLowerCase() + ' miền ' + v[3] + ', phong cách ' + v[4] + '. Hôm nay chúng ta nghe sách cùng Luna nhé.');
+          vieneuStopAudio();
+          const a = new Audio(URL.createObjectURL(blob)); vieneuAudio = a; await a.play();
+          el.textContent = 'Đang nghe thử giọng ' + sel.options[sel.selectedIndex].text + '.';
+        } catch (e) { el.textContent = 'Chưa nghe thử được: ' + e.message + ' — kiểm tra máy chủ trước nhé.'; }
+      });
+    })();
+
+    // Điểm vào đọc duy nhất: VieNeu nếu Linh bật, không thì hàng đợi giọng máy.
     function speakCurrent(seq) {
+      if (vieneuOn()) { vieneuStart(seq); return; }
       startQueued(seq);
     }
 
@@ -3602,12 +4535,17 @@ service cloud.firestore {
     }
     function fillQueue(seq) {
       if (seq !== state.speakSeq || !state.playing) return;
-      while (state.qPending < QUEUE_AHEAD && state.qNext < state.qRangeEnd) {
+      const ahead = listenPrefs.pauseLevel === 'it' ? QUEUE_AHEAD : 1;
+      while (state.qPending < ahead && state.qNext < state.qRangeEnd) {
+        while (state.qNext < state.qRangeEnd && isSkippedSentence(state.qNext)) state.qNext++;
+        if (state.qNext >= state.qRangeEnd) break;
         const chunk = buildChunkAt(state.qNext, state.qRangeEnd);
         if (!chunk) break;
         state.qNext = chunk.end;
+        if (!chunk.text) continue;
         enqueueChunk(chunk, seq);
       }
+      if (state.qPending === 0 && state.qNext >= state.qRangeEnd) finishRange(seq);
     }
     function enqueueChunk(chunk, seq) {
       const book = state.current;
@@ -3616,9 +4554,10 @@ service cloud.firestore {
       const voice = pickVoiceFor(chunk.start, book);
       if (voice) u.voice = voice;
       u.lang = book.lang === 'vi' ? 'vi-VN' : 'en-US';
-      u.rate = state.settings.rate || 1.25;
-      u.pitch = rolePitchFor(chunk.start);
-      u.volume = fadeVolume();
+      const em = chunk.emotion || EMOTIONS.neutral;
+      u.rate = (state.settings.rate || 1.25) * (em.rateMul || 1);
+      u.pitch = Math.max(0.5, Math.min(2, rolePitchFor(chunk.start) * (em.pitch || 1)));
+      u.volume = Math.max(0.05, Math.min(1, fadeVolume() * (em.vol || 1)));
       u.onstart = () => { if (seq === state.speakSeq) onChunkStart(chunk, seq); };
       u.onboundary = (ev) => {
         if (seq === state.speakSeq && ev && typeof ev.charIndex === 'number') onChunkBoundary(chunk, ev.charIndex, seq);
@@ -3674,6 +4613,7 @@ service cloud.firestore {
     function advanceHighlight(sentIdx, seq, force) {
       const book = state.current;
       if (!book || seq !== state.speakSeq) return;
+      checkSleepTimer();
       if (state.stopAfterSentence && typeof state.stopAfterIdx === 'number' && sentIdx > state.stopAfterIdx) {
         state.stopAfterSentence = false;
         state.stopAfterIdx = null;
@@ -3749,12 +4689,29 @@ service cloud.firestore {
       }
       markCurrent(false);
       savePosition();
+      checkSleepTimer();
+      if (state.stopAfterSentence) {
+        state.stopAfterSentence = false; state.stopAfterIdx = null;
+        stopPlayback(); toast('Đã hết giờ hẹn, Luna dừng đọc tại đây nhé. Chúc Linh thư giãn!'); return;
+      }
+      if (state.qNext < state.qRangeEnd && state.qPending === 0) {
+        let nIdx = state.qNext;
+        while (nIdx < state.qRangeEnd && isSkippedSentence(nIdx)) nIdx++;
+        const pauseMs = pauseMsBetween(chunk.end - 1, Math.min(nIdx, state.flat.length - 1), false);
+        if (pauseMs > 30) { setTimeout(() => fillQueue(seq), pauseMs); return; }
+      }
       fillQueue(seq);
       if (state.qPending === 0 && state.qNext >= state.qRangeEnd) finishRange(seq);
     }
     function finishRange(seq) {
       const book = state.current;
       if (!book || seq !== state.speakSeq) return;
+      if (state.playing && !state.stopAtChapterEnd && book.position.ch < book.chapters.length - 1 && !state._chapterPauseDone) {
+        state._chapterPauseDone = true;
+        setTimeout(() => { state._chapterPauseDone = false; if (seq === state.speakSeq && state.playing) finishRange(seq); },
+          pauseMsBetween(state.flat.length - 1, state.flat.length - 1, true));
+        return;
+      }
       /* Hàng đợi đã đọc hết tới cuối phạm vi (cuối chương) thì chuyển
          chương / dừng. Nhận diện bằng trạng thái hàng đợi chứ không
          dựa vào position.sent >= flat.length nữa — vị trí nghe dở
@@ -3766,6 +4723,8 @@ service cloud.firestore {
       normalizeForSpeech, respellEnglishForVi, phoneticEnglishWord, setCustomPron, buildChunkAt, CHUNK_TARGET, CHUNK_MAX, QUEUE_AHEAD,
       bgHeartbeatTick, startBgHeartbeat, stopBgHeartbeat, BG_BEAT_MS, BG_MAX_RETRIES,
       keepAlivePlaying: () => !!(keepAliveAudio && !keepAliveAudio.paused),
+      script16: window.__lunaScript16, analyzeBookScript, pauseMsBetween, isSkippedSentence,
+      getState: () => state, openBook, gotoSentence, checkSleepTimer, advanceChapterOrStop, buildChunkAt,
       keepAliveSrc: () => (keepAliveAudio ? keepAliveAudio.src : ''),
       bgNoticeVisible: () => { const el = $('#bgStopNotice'); return !!(el && !el.classList.contains('hidden')); }
     };
@@ -3773,7 +4732,7 @@ service cloud.firestore {
     function playFromCurrent() {
       const book = state.current;
       if (!book) return;
-      if (!synth) { toast('Thiết bị này chưa hỗ trợ giọng đọc. Linh thử mở bằng Chrome nhé.'); return; }
+      if (!synth && !vieneuOn()) { toast('Thiết bị này chưa hỗ trợ giọng đọc. Linh thử mở bằng Chrome nhé.'); return; }
       closeSettingsPanel(); // bắt đầu phát thì tự thu gọn mục cài đặt cho thoáng chữ
       /* Kẹp vị trí vào trong chương trước khi phát: dữ liệu vị trí do
          bản app cũ lưu có thể đang nằm ngay sau câu cuối (lỗi cũ);
@@ -3785,7 +4744,8 @@ service cloud.firestore {
       state.voiceRetry = 0;
       const seq = ++state.speakSeq;
       resetQueue();
-      synth.cancel();
+      vieneuStopAudio();
+      if (synth) synth.cancel();
       state.playing = true;
       state.paused = false;
       state.userStopped = false;
@@ -3834,7 +4794,9 @@ service cloud.firestore {
     }
     function stopPlayback() {
       state.speakSeq++;
+      if (typeof cancelVieneuPrefetch === 'function') cancelVieneuPrefetch();
       resetQueue();
+      vieneuStopAudio();
       if (synth) synth.cancel();
       state.playing = false;
       state.paused = false;
@@ -4027,6 +4989,7 @@ service cloud.firestore {
       state.settings.rate = parseFloat(chip.getAttribute('data-speed'));
       await dbSaveSettings(state.settings);
       renderSpeedChips();
+      cancelVieneuPrefetch();
       if (state.playing) playFromCurrent(); // đọc lại câu hiện tại với tốc độ mới
     });
     // Nút tốc độ ngay ở dock: mỗi lần bấm tăng một nấc
@@ -4039,6 +5002,7 @@ service cloud.firestore {
       await dbSaveSettings(state.settings);
       renderSpeedChips();
       toast('Tốc độ đọc: ' + SPEEDS[idx].toFixed(2).replace(/0$/, '') + 'x');
+      cancelVieneuPrefetch();
       if (state.playing) playFromCurrent();
     });
 
@@ -4051,6 +5015,7 @@ service cloud.firestore {
       updateSettingsSummary();
     }
     function clearSleepTimer() {
+      nativeSleepTimer(0);
       if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
       state.timerEndsAt = 0;
       state.stopAfterSentence = false;
@@ -4067,6 +5032,7 @@ service cloud.firestore {
         return;
       }
       state.timerEndsAt = Date.now() + minutes * 60000;
+      nativeSleepTimer(minutes * 60000);
       const tick = () => {
         const left = state.timerEndsAt - Date.now();
         if (left <= 0) {
@@ -4098,6 +5064,7 @@ service cloud.firestore {
       if (chip.getAttribute('data-timer') === 'extend') {
         if (state.timerEndsAt) {
           state.timerEndsAt += 5 * 60000;
+          nativeSleepTimer(state.timerEndsAt - Date.now());
           state.stopAfterSentence = false;
           state.stopAfterIdx = null;
           toast('Đã cộng thêm 5 phút nghe nữa nhé.');
@@ -4119,31 +5086,81 @@ service cloud.firestore {
       state.voices = synth.getVoices() || [];
       buildVoiceOptions();
     }
+    // Tên giọng máy thân thiện: mã Google kiểu vi-vn-x-vic-local khó nhớ và
+    // Android không công bố nam/nữ, nên đánh số theo mã + trên máy/qua mạng;
+    // giọng biết chắc giới tính (Hoài My, Nam Minh...) thì ghi rõ ♀/♂.
+    function friendlyVoiceLabel(v) {
+      const raw = String(v.name || '').trim();
+      const low = raw.toLowerCase();
+      const lang = (v.lang || '').toLowerCase();
+      const langName = lang.startsWith('vi') ? 'Việt' : (lang.startsWith('en') ? 'Anh' : (v.lang || ''));
+      if (low.indexOf('hoaimy') >= 0 || low.indexOf('hoai my') >= 0) return '♀ NỮ · giọng Việt — Hoài My';
+      if (low.indexOf('namminh') >= 0 || low.indexOf('nam minh') >= 0) return '♂ NAM · giọng Việt — Nam Minh';
+      const m = low.match(/^[a-z]{2}-[a-z]{2}-x-([a-z]+)-(local|network)$/);
+      if (m) {
+        const codes = Array.from(new Set(state.voices
+          .filter((x) => (x.lang || '').toLowerCase().startsWith(lang.slice(0, 2)))
+          .map((x) => { const mm = String(x.name || '').toLowerCase().match(/^[a-z]{2}-[a-z]{2}-x-([a-z]+)-(?:local|network)$/); return mm ? mm[1] : null; })
+          .filter(Boolean))).sort();
+        const num = codes.indexOf(m[1]) + 1;
+        const where = m[2] === 'local' ? 'trên máy' : 'qua mạng';
+        return 'Giọng ' + langName + ' ' + num + ' · ' + where + ' (mã ' + m[1] + ')';
+      }
+      const g = guessVoiceGender(raw);
+      const tag = g === 'female' ? '♀ NỮ · ' : (g === 'male' ? '♂ NAM · ' : '');
+      return tag + raw + (v.lang ? ' (' + v.lang + ')' : '');
+    }
+    function visibleVoices() {
+      const book = state.current;
+      const prefer = book ? book.lang : 'vi';
+      const match = state.voices.filter((v) => (v.lang || '').toLowerCase().startsWith(prefer));
+      // Ẩn giọng nước ngoài; máy không có giọng đúng ngôn ngữ sách mới hiện tất cả.
+      const list = match.length ? match : state.voices.slice();
+      return list.sort((a, b) => friendlyVoiceLabel(a).localeCompare(friendlyVoiceLabel(b), 'vi'));
+    }
     function buildVoiceOptions() {
       const sel = $('#voiceSelect');
       if (!sel) return;
-      const book = state.current;
-      const prefer = book ? book.lang : 'vi';
-      const sorted = state.voices.slice().sort((a, b) => {
-        const am = (a.lang || '').toLowerCase().startsWith(prefer) ? 0 : 1;
-        const bm = (b.lang || '').toLowerCase().startsWith(prefer) ? 0 : 1;
-        return am - bm || (a.name || '').localeCompare(b.name || '');
-      });
+      const sorted = visibleVoices();
       sel.innerHTML = '<option value="">Tự động theo ngôn ngữ sách</option>' + sorted.map((v) =>
         '<option value="' + escapeHTML(v.voiceURI) + '"' + (v.voiceURI === state.settings.voiceURI ? ' selected' : '') + '>' +
-        escapeHTML(v.name) + ' (' + escapeHTML(v.lang) + ')</option>'
+        escapeHTML(friendlyVoiceLabel(v)) + '</option>'
       ).join('');
       if (!state.voices.length) {
         sel.innerHTML = '<option value="">Thiết bị chưa có giọng đọc</option>';
       }
-      // Hai ô chọn giọng theo vai dùng chung danh sách giọng của máy
+      const info = $('#voiceInfo');
+      if (info) {
+        const cur = state.voices.find((v) => v.voiceURI === state.settings.voiceURI);
+        info.textContent = cur
+          ? 'Đang chọn: ' + friendlyVoiceLabel(cur) + '. Bấm “Nghe thử giọng máy” để nghe mẫu.'
+          : 'Đang chọn: Tự động theo ngôn ngữ sách. Bấm “Nghe thử giọng máy” để nghe mẫu.';
+      }
+      // Hai ô chọn giọng theo vai dùng chung danh sách đã lọc + tên thân thiện
       const roleOpts = '<option value="">Chưa chọn (dùng giọng chính)</option>' + sorted.map((v) =>
-        '<option value="' + escapeHTML(v.voiceURI) + '">' + escapeHTML(v.name) + ' (' + escapeHTML(v.lang) + ')</option>'
+        '<option value="' + escapeHTML(v.voiceURI) + '">' + escapeHTML(friendlyVoiceLabel(v)) + '</option>'
       ).join('');
       const aSel = $('#voiceASelect');
       const bSel = $('#voiceBSelect');
       if (aSel) { aSel.innerHTML = roleOpts; aSel.value = state.role.a || ''; }
       if (bSel) { bSel.innerHTML = roleOpts; bSel.value = state.role.b || ''; }
+    }
+    function previewMachineVoice() {
+      if (!synth) { toast('Máy này chưa có giọng đọc để nghe thử.'); return; }
+      if (state.playing) { toast('Đang nghe sách — Linh tạm dừng rồi nghe thử giọng nhé.'); return; }
+      const book = state.current;
+      const lang = book ? book.lang : 'vi';
+      const v = state.voices.find((x) => x.voiceURI === state.settings.voiceURI) || pickVoice(book);
+      try { synth.cancel(); } catch (e) {}
+      const label = v ? friendlyVoiceLabel(v) : 'giọng tự động';
+      const text = lang === 'en'
+        ? 'Hello Linh, this is ' + label + '. I will read your book in this voice.'
+        : 'Chào Linh, đây là ' + label.replace(/[♂♀]/g, '').trim() + '. Luna sẽ đọc sách cho Linh bằng giọng này nhé.';
+      const u = new SpeechSynthesisUtterance(text);
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : (lang === 'en' ? 'en-US' : 'vi-VN');
+      u.rate = state.settings.rate || 1.25;
+      synth.speak(u);
     }
     const pronInputEl = $('#pronInput');
     if (pronInputEl) {
@@ -4151,15 +5168,19 @@ service cloud.firestore {
         state.pronText = pronInputEl.value;
         setCustomPron(state.pronText);
         await saveDisplayPrefs();
+        cancelVieneuPrefetch();
         toast('Luna đã nhớ cách đọc riêng của Linh — áp dụng từ lượt đọc tiếp theo nhé.');
       });
     }
     $('#voiceSelect').addEventListener('change', async (e) => {
       state.settings.voiceURI = e.target.value;
       await dbSaveSettings(state.settings);
+      buildVoiceOptions();
       if (state.playing) playFromCurrent();
-      else toast('Đã chọn giọng đọc. Giọng sẽ áp dụng từ câu tiếp theo Linh nghe.');
+      else previewMachineVoice(); // đọc thử ngay để Linh nhận diện nam/nữ bằng tai
     });
+    const voicePreviewBtn = $('#voicePreview');
+    if (voicePreviewBtn) voicePreviewBtn.addEventListener('click', previewMachineVoice);
     if (synth) {
       loadVoices();
       if (typeof synth.onvoiceschanged !== 'undefined') synth.onvoiceschanged = loadVoices;
@@ -5154,6 +6175,9 @@ service cloud.firestore {
         markAccountUnavailable();
       }
     })();
+    </script>
+  <script>
+    (function(){ var c=document.getElementById('vieneuChips'); if(c){ var g=c.closest('.settings-group'); if(g) g.style.display='none'; } })();
     </script>
   </body>
 </html>
