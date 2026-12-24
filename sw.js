@@ -1,7 +1,7 @@
 /* Nghe Sách Cùng Luna — service worker
    Cache app shell + thư viện CDN để mở offline sau lần tải đầu.
    Dữ liệu sách nằm trong IndexedDB, service worker không động vào. */
-const CACHE = 'nghe-sach-luna-v22';
+const CACHE = 'nghe-sach-luna-v23';
 const SHELL = [
   './',
   './index.html',

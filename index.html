@@ -484,7 +484,7 @@
               <div class="settings-group">
                 <p class="dock-label">Giữ màn hình sáng khi nghe</p>
                 <div class="chips" id="wakeChips"></div>
-                <p class="voice-note">Nói thật: Chrome trên Android không cho trang web bảo đảm giọng đọc chạy tiếp khi tắt màn hình. App giữ phiên bằng Media Session + một luồng âm thanh nền gần như không nghe thấy và tự nối lại tối đa 6 lần nếu bị ngắt. Nếu máy của Linh vẫn dừng, bật mục này để giữ màn hình sáng trong lúc nghe, đồng thời đặt Chrome ở <b>Cài đặt ▸ Ứng dụng ▸ Chrome ▸ Pin ▸ Không giới hạn</b>; mở app từ biểu tượng đã cài cũng ổn định hơn mở link trong trình duyệt.</p>
+                <p class="voice-note">Bật mục này nếu muốn giữ màn hình luôn sáng trong lúc nghe. Để nghe ổn định khi tắt màn hình, hãy dùng bản app APK và tắt tối ưu pin cho cả Nghe Sách Cùng Luna lẫn Dịch vụ giọng nói của Google.</p>
               </div>
               <div class="settings-group">
                 <p class="dock-label">Cỡ chữ khi tự đọc</p>
@@ -521,7 +521,7 @@
                   <button class="chip" id="vieneuPreview" type="button">Nghe thử giọng</button>
                   <button class="chip" id="batteryBtn" type="button" style="display:none;background:#b45309;color:#fff;font-weight:800;padding:12px 16px">🔋 BẮT BUỘC: Tắt tối ưu pin cho Nghe Sách (tắt màn hình mới nghe đủ chương)</button>
                 </div>
-                <p class="voice-note" id="vieneuStatus">VieNeu chạy thẳng trên điện thoại này, đủ 33 giọng Việt 48 kHz, không cần máy tính. Lần đầu bật cần Wi-Fi tải model khoảng 179 MB, sau đó nghe offline. Bản 2.2 (bản vá của Linh): giọng máy đọc trước ngay, VieNeu sinh song song, sẵn thì chuyển ở đoạn sau; trạng thái nhỏ một hàng, chi tiết lỗi/nạp model xem ở đây và Nhật ký 📋. Honor: bấm nút 🔋 ở trên chọn Cho phép/Không hạn chế; thêm Cài đặt → Pin → Khởi chạy ứng dụng → Nghe Sách Cùng Luna → Quản lý thủ công, bật Tự khởi chạy + Khởi chạy phụ + Chạy nền; khóa app trong đa nhiệm (vuốt xuống biểu tượng khóa).</p>
+                <p class="voice-note" id="vieneuStatus">VieNeu chạy thẳng trên điện thoại này, đủ 33 giọng Việt 48 kHz, không cần máy tính. Lần đầu bật cần Wi-Fi tải model khoảng 179 MB, sau đó nghe offline. Bản 2.3: native giữ hàng đợi qua chương, mất audio focus chỉ tạm dừng rồi tự nối; giọng máy đọc trước ngay, VieNeu sinh song song, sẵn thì chuyển ở đoạn sau; trạng thái nhỏ một hàng, chi tiết lỗi/nạp model xem ở đây và Nhật ký 📋. Honor: bấm nút 🔋 ở trên chọn Cho phép/Không hạn chế; thêm Cài đặt → Pin → Khởi chạy ứng dụng → Nghe Sách Cùng Luna → Quản lý thủ công, bật Tự khởi chạy + Khởi chạy phụ + Chạy nền; khóa app trong đa nhiệm (vuốt xuống biểu tượng khóa).</p>
               </div>
               <div class="settings-group">
                 <p class="dock-label">🎭 Kịch bản đa giọng theo cuốn</p>
@@ -3246,7 +3246,7 @@ service cloud.firestore {
       playFromCurrent();
     }
     /* ---------- Thông báo khi phát hiện bị dừng nền ---------- */
-    function showBgStopNotice() { /* v2.2: đã bỏ cảnh báo Chrome gây nhiễu */ }
+    function showBgStopNotice() { /* v2.3: bỏ cảnh báo Chrome */ }
     function hideBgStopNotice() {
       const el = $('#bgStopNotice');
       if (el) el.classList.add('hidden');
@@ -4116,8 +4116,24 @@ service cloud.firestore {
     // Điều khiển từ thông báo/màn hình khoá/tai nghe (native) + hẹn giờ native.
     window.__lunaControl = function (action) {
       if (!state.current) return;
-      if (action === 'play') { if (!state.playing) playFromCurrent(); }
-      else if (action === 'pause' || action === 'stop') {
+      if (action === 'play') {
+        if (!state.playing && state.paused && synth && !vieneuNativeAvailable()) {
+          state.playing = true; state.paused = false; state.userStopped = false;
+          try { synth.resume(); } catch (e) {}
+          updatePlayButton();
+        } else if (!state.playing) playFromCurrent();
+      }
+      else if (action === 'pause') {
+        // 2.3: tạm dừng mềm, giữ hàng đợi để nghe tiếp; KHÔNG stopPlayback
+        // (bản cũ biến mọi pause/focus-loss thành dừng hẳn + huỷ hàng đợi).
+        if (state.playing) {
+          state.playing = false; state.paused = true;
+          try { if (synth) synth.pause(); } catch (e) {}
+          try { if (vieneuAudio) vieneuAudio.pause(); } catch (e) {}
+          savePosition(true); updatePlayButton();
+        }
+      }
+      else if (action === 'stop') {
         if (state.playing) { state.userStopped = true; stopPlayback(); savePosition(true); }
       } else if (action === 'next') gotoSentence(state.current.position.sent + 1, state.playing);
       else if (action === 'prev') gotoSentence(state.current.position.sent - 1, state.playing);
@@ -4257,9 +4273,9 @@ service cloud.firestore {
     const VIENEU_LOCAL = 'http://127.0.0.1:18080';
     const vieneuCfg = (() => {
       const local = false; // bản web: giọng máy, VieNeu chỉ có trong APK
-      try { const c = Object.assign({ enabled:false, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }, JSON.parse(localStorage.getItem('nghesach_vieneu') || '{}'));
+      try { const c = Object.assign({ enabled:local, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }, JSON.parse(localStorage.getItem('nghesach_vieneu') || '{}'));
         if (local && !c.server) c.server = VIENEU_LOCAL; return c; }
-      catch (e) { return { enabled:false, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }; }
+      catch (e) { return { enabled:local, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }; }
     })();
     function vieneuSave() { try { localStorage.setItem('nghesach_vieneu', JSON.stringify(vieneuCfg)); } catch (e) {} }
     function vieneuBase() { return (vieneuCfg.server || '').trim().replace(/\/+$/, '').replace(/\/v1$/, ''); }
@@ -4338,6 +4354,7 @@ service cloud.firestore {
     }
     function vieneuNativeKeepAlive(on) {
       try {
+        if (window.LunaNative && LunaNative.setExternalAudio) LunaNative.setExternalAudio(!!on);
         if (window.LunaNative && on && LunaNative.startAudioKeepAlive) LunaNative.startAudioKeepAlive();
         if (window.LunaNative && !on && LunaNative.stopAudioKeepAlive) LunaNative.stopAudioKeepAlive();
       } catch (e) {}
@@ -4420,10 +4437,14 @@ service cloud.firestore {
             while (nextIdx < state.flat.length && isSkippedSentence(nextIdx)) nextIdx++;
             const atEnd = nextIdx >= state.flat.length;
             const em = chunk.emotion || EMOTIONS.neutral;
+            const dv = pickVoiceFor(chunk.start, book);
             items.push({
               ch, sentStart: chunk.start, sentEnd: chunk.end,
               chapterTitle: (book.chapters[ch] && book.chapters[ch].title) || ('Chương ' + (ch + 1)),
               text: chunk.text, voice: chunk.voiceVieneu,
+              deviceVoice: dv ? (dv.voiceURI || dv.name || '') : '',
+              lang: book.lang === 'vi' ? 'vi-VN' : 'en-US',
+              pitch: Math.max(0.5, Math.min(2, rolePitchFor(chunk.start) * (em.pitch || 1))),
               rate: (state.settings.rate || 1.25) * (em.rateMul || 1),
               volume: Math.max(0.05, Math.min(1, em.vol || 1)),
               pauseAfterMs: pauseMsBetween(chunk.end - 1, Math.min(nextIdx, state.flat.length - 1), atEnd)
@@ -4442,6 +4463,7 @@ service cloud.firestore {
       }
       if (!items.length) return null;
       return {
+        engine: vieneuOn() ? 'vieneu' : 'device',
         server: vieneuBase(), bookId: String(book.id || ''), bookTitle: book.title || 'Nghe Sách Cùng Luna',
         timerEndsAt: state.timerEndsAt || 0, stopAtChapterEnd: !!state.stopAtChapterEnd,
         hasMore, items
@@ -4476,7 +4498,7 @@ service cloud.firestore {
       let d = {};
       try { d = JSON.parse(json || '{}'); } catch (e) {}
       const book = state.current;
-      if (type === 'chunkStart') { noteFirstSound(); setAudioStatus(d.engine === 'device' ? '▶ Giọng máy đọc trước · VieNeu đang nạp' : '✅ Đang nghe bằng VieNeu.'); }
+      if (type === 'chunkStart') { noteFirstSound(); setAudioStatus(d.engine === 'device' ? (vieneuOn() ? '▶ Giọng máy đọc trước · VieNeu đang nạp' : '✅ Đang nghe bằng giọng máy.') : '✅ Đang nghe bằng VieNeu.'); }
       if (type === 'chunkStart' || type === 'chunkEnd') {
         if (vieneuNativeSeq === state.speakSeq) { noteSpeechProgress(); vieneuNativeSync(d); }
         return;
@@ -4676,6 +4698,15 @@ service cloud.firestore {
 
     // Điểm vào đọc duy nhất: VieNeu nếu Linh bật, không thì hàng đợi giọng máy.
     function speakCurrent(seq) {
+      // 2.3: trong APK cả giọng máy lẫn VieNeu đều giao hàng đợi cho
+      // native PlaybackService (qua chương, lưu vị trí, watchdog,
+      // pause/resume thông báo). JS bị đóng băng khi tắt màn hình
+      // không còn là điểm dừng; mất audio focus native chỉ tạm dừng
+      // rồi tự nối, không gửi lệnh dừng hẳn sang JS như bản cũ.
+      if (vieneuNativeAvailable()) {
+        resetQueue();
+        if (vieneuNativeStart(seq)) return;
+      }
       if (vieneuOn()) { vieneuStart(seq); return; }
       if (typeof vieneuNativeKeepAlive === 'function') vieneuNativeKeepAlive(true);
       startQueued(seq);
@@ -4968,7 +4999,7 @@ service cloud.firestore {
     function playFromCurrent() {
       const book = state.current;
       if (!book) return;
-      if (!synth && !vieneuOn()) { toast('Thiết bị này chưa bật giọng đọc. Hãy kiểm tra phần Đầu ra văn bản thành giọng nói trong Cài đặt máy nhé.'); return; }
+      if (!synth && !vieneuOn()) { toast('Thiết bị này chưa bật giọng đọc. Hãy kiểm tra mục Đầu ra văn bản thành giọng nói trong Cài đặt máy nhé.'); return; }
       closeSettingsPanel(); // bắt đầu phát thì tự thu gọn mục cài đặt cho thoáng chữ
       /* Kẹp vị trí vào trong chương trước khi phát: dữ liệu vị trí do
          bản app cũ lưu có thể đang nằm ngay sau câu cuối (lỗi cũ);
@@ -4980,7 +5011,7 @@ service cloud.firestore {
       state.voiceRetry = 0;
       const seq = ++state.speakSeq;
       resetQueue();
-      const useNativeVieneu = vieneuOn() && vieneuNativeAvailable();
+      const useNativeVieneu = vieneuNativeAvailable();
       // 1.9: luôn xoá hàng đợi giọng máy cũ trước khi phát lượt mới.
       // Hàng đợi fallback native (id 900000+) không nằm trong bridge nên
       // synth.speaking/pending có thể false trong khi máy vẫn đang đọc;
@@ -5000,7 +5031,7 @@ service cloud.firestore {
       acquireWakeLock();
       updateMediaSession();
       updatePlayButton();
-      setAudioStatus(vieneuOn() ? '▶ Giọng máy đọc trước · VieNeu đang nạp' : '▶ Giọng máy');
+      setAudioStatus(vieneuOn() ? '▶ Giọng máy đọc trước · VieNeu đang nạp' : '✅ Đang nghe bằng giọng máy.');
       armFirstSoundWatchdog(seq);
       speakCurrent(seq);
     }
