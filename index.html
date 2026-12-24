@@ -452,14 +452,6 @@
           </div>
           <div class="bar" style="margin-top:6px"><i id="bookProgressBar" style="width:0%"></i></div>
           <p class="progress-text" id="progressText"></p>
-          <div class="bg-notice hidden" id="bgStopNotice" role="alert">
-            <p><b>🔇 Hình như Chrome đã dừng giọng đọc khi tắt màn hình.</b> Luna đã thử nối lại từ câu đang dở. Thật lòng thì Chrome trên Android vẫn có thể ngắt giọng đọc nền và không trang web nào giữ được 100% — app chỉ hỗ trợ tốt nhất bằng Media Session, luồng âm thanh nền và tự nối lại khi bị ngắt.</p>
-            <div class="bg-row">
-              <button class="bg-wake" id="btnBgWake" type="button">🔆 Bật giữ màn hình sáng khi nghe</button>
-              <button class="bg-dismiss" id="btnBgDismiss" type="button">Để sau</button>
-            </div>
-            <p style="margin-top:9px">Nếu máy vẫn ngắt: bật <b>giữ màn hình sáng</b> ở nút bên dưới, đặt Chrome ở <b>Cài đặt ▸ Ứng dụng ▸ Chrome ▸ Pin ▸ Không giới hạn</b>, và mở app từ biểu tượng đã cài trên màn hình chính thay vì mở link trong trình duyệt.</p>
-          </div>
         </div>
 
         <article class="reader" id="reader"></article>
@@ -474,6 +466,12 @@
               <button class="ctl tool" id="btnFavCurrent" type="button" aria-label="Ghim câu đang nghe vào danh sách câu hay"><span class="tool-icon" aria-hidden="true">📌</span><span>Ghim câu</span></button>
               <button class="ctl tool" id="btnPlayerFavs" type="button" aria-label="Mở danh sách câu đã ghim"><span class="tool-icon" aria-hidden="true">★</span><span>Đã ghim</span></button>
             </div>
+            <div id="audioStatusBar" style="display:flex;gap:6px;align-items:center;margin-top:6px;min-height:28px">
+              <p id="audioStatus" role="status" title="Trạng thái tiếng" style="flex:1;margin:0;font-size:.82rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🔊 Sẵn sàng</p>
+              <button class="chip" id="btnTestSound" type="button" title="Thử tiếng" aria-label="Thử tiếng" style="padding:4px 9px">🔊</button>
+              <button class="chip" id="btnAudioLog" type="button" title="Nhật ký tiếng" aria-label="Nhật ký tiếng" style="padding:4px 9px">📋</button>
+            </div>
+            <pre id="audioLog" class="hidden" style="max-height:180px;overflow:auto;white-space:pre-wrap;font-size:.8rem;background:rgba(127,127,127,.12);border-radius:10px;padding:10px;margin:8px 0 0"></pre>
             <div class="settings-panel" id="settingsPanel">
               <div class="settings-group">
                 <p class="dock-label">Tốc độ đọc</p>
@@ -521,8 +519,9 @@
                 <div class="chips" style="margin-top:8px">
                   <button class="chip" id="vieneuTest" type="button">Kiểm tra máy chủ</button>
                   <button class="chip" id="vieneuPreview" type="button">Nghe thử giọng</button>
+                  <button class="chip" id="batteryBtn" type="button" style="display:none;background:#b45309;color:#fff;font-weight:800;padding:12px 16px">🔋 BẮT BUỘC: Tắt tối ưu pin cho Nghe Sách (tắt màn hình mới nghe đủ chương)</button>
                 </div>
-                <p class="voice-note" id="vieneuStatus">VieNeu chạy thẳng trên điện thoại này, đủ 33 giọng Việt 48 kHz, không cần máy tính. Lần đầu bật cần Wi-Fi tải model khoảng 179 MB, sau đó nghe offline. Bản 1.6 sinh trước 4 đoạn kế (kể cả đầu chương sau) để tắt màn hình nghe đủ chương liền mạch; lỗi thì tự quay về giọng máy Android, sách và chỗ nghe dở giữ nguyên.</p>
+                <p class="voice-note" id="vieneuStatus">VieNeu chạy thẳng trên điện thoại này, đủ 33 giọng Việt 48 kHz, không cần máy tính. Lần đầu bật cần Wi-Fi tải model khoảng 179 MB, sau đó nghe offline. Bản 2.2 (bản vá của Linh): giọng máy đọc trước ngay, VieNeu sinh song song, sẵn thì chuyển ở đoạn sau; trạng thái nhỏ một hàng, chi tiết lỗi/nạp model xem ở đây và Nhật ký 📋. Honor: bấm nút 🔋 ở trên chọn Cho phép/Không hạn chế; thêm Cài đặt → Pin → Khởi chạy ứng dụng → Nghe Sách Cùng Luna → Quản lý thủ công, bật Tự khởi chạy + Khởi chạy phụ + Chạy nền; khóa app trong đa nhiệm (vuốt xuống biểu tượng khóa).</p>
               </div>
               <div class="settings-group">
                 <p class="dock-label">🎭 Kịch bản đa giọng theo cuốn</p>
@@ -2926,6 +2925,7 @@ service cloud.firestore {
       if (sp) { sp.classList.remove('open'); $('#btnSettings').classList.remove('on'); $('#btnSettings').setAttribute('aria-expanded', 'false'); }
       $('#playerBookTitle').textContent = book.title + (book.author ? ' · ' + book.author : '');
       if (typeof cancelVieneuPrefetch === 'function') cancelVieneuPrefetch();
+      if (typeof vieneuNativeStop === 'function') vieneuNativeStop();
       analyzeBookScript(book);
       renderChapter();
       buildVoiceOptions();
@@ -3199,6 +3199,7 @@ service cloud.firestore {
       return keepAliveAudio;
     }
     function startKeepAlive() {
+      if (window.LunaNative) return; // APK đã có PlaybackService (Foreground Service + WakeLock + AudioFocus), không dùng audio WebView tránh tranh AudioFocus
       const a = ensureKeepAliveAudio();
       if (!a) return;
       try { const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* trình duyệt chặn thì bỏ qua */ }
@@ -3215,6 +3216,7 @@ service cloud.firestore {
       state.bgRetryCount = 0;
     }
     function startBgHeartbeat() {
+      if (window.LunaNative) return; // APK phát qua PlaybackService native, không dùng nhịp JS tránh tự reset khi tắt màn hình
       if (state.bgBeatId) return;
       state.bgBeatId = setInterval(bgHeartbeatTick, BG_BEAT_MS);
     }
@@ -3222,6 +3224,7 @@ service cloud.firestore {
       if (state.bgBeatId) { clearInterval(state.bgBeatId); state.bgBeatId = null; }
     }
     function bgHeartbeatTick() {
+      if (window.LunaNative) return;
       if (!state.playing || state.userStopped || !synth) return;
       if (!document.hidden) return; // nhịp chỉ chạy khi trang bị ẩn (tắt màn hình/chuyển app)
       try { synth.resume(); } catch (e) { /* bỏ qua */ } // nhiều máy tự pause giọng khi ẩn trang — resume để giữ giọng chạy
@@ -3243,16 +3246,13 @@ service cloud.firestore {
       playFromCurrent();
     }
     /* ---------- Thông báo khi phát hiện bị dừng nền ---------- */
-    function showBgStopNotice() {
-      const el = $('#bgStopNotice');
-      if (el) el.classList.remove('hidden');
-    }
+    function showBgStopNotice() { /* v2.2: đã bỏ cảnh báo Chrome gây nhiễu */ }
     function hideBgStopNotice() {
       const el = $('#bgStopNotice');
       if (el) el.classList.add('hidden');
     }
-    $('#btnBgDismiss').addEventListener('click', () => hideBgStopNotice());
-    $('#btnBgWake').addEventListener('click', async () => {
+    if ($('#btnBgDismiss')) $('#btnBgDismiss').addEventListener('click', () => hideBgStopNotice());
+    if ($('#btnBgWake')) $('#btnBgWake').addEventListener('click', async () => {
       state.keepAwake = true;
       renderWakeChips();
       await saveDisplayPrefs();
@@ -3335,7 +3335,7 @@ service cloud.firestore {
       if (state.playing && state.keepAwake) acquireWakeLock(); // Wake Lock tự nhả khi ẩn app, xin lại khi quay về
       const shouldResume = state.wasPlayingBeforeHidden && state.playing && !state.userStopped;
       state.wasPlayingBeforeHidden = false;
-      if (shouldResume && synth) {
+      if (shouldResume && synth && !window.LunaNative && !(vieneuOn() && vieneuNativeAvailable())) {
         // Quay lại mà hàng đợi giọng đọc đã trống trong lúc app vẫn ở trạng
         // thái đang nghe = giọng đã bị hệ thống dừng ở nền (tắt màn hình).
         const stoppedInBg = state.bgStoppedDetected || (!synth.speaking && !synth.pending);
@@ -4257,9 +4257,9 @@ service cloud.firestore {
     const VIENEU_LOCAL = 'http://127.0.0.1:18080';
     const vieneuCfg = (() => {
       const local = false; // bản web: giọng máy, VieNeu chỉ có trong APK
-      try { const c = Object.assign({ enabled:local, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }, JSON.parse(localStorage.getItem('nghesach_vieneu') || '{}'));
+      try { const c = Object.assign({ enabled:false, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }, JSON.parse(localStorage.getItem('nghesach_vieneu') || '{}'));
         if (local && !c.server) c.server = VIENEU_LOCAL; return c; }
-      catch (e) { return { enabled:local, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }; }
+      catch (e) { return { enabled:false, server:local ? VIENEU_LOCAL : '', voice:'hai_dang' }; }
     })();
     function vieneuSave() { try { localStorage.setItem('nghesach_vieneu', JSON.stringify(vieneuCfg)); } catch (e) {} }
     function vieneuBase() { return (vieneuCfg.server || '').trim().replace(/\/+$/, '').replace(/\/v1$/, ''); }
@@ -4387,6 +4387,161 @@ service cloud.firestore {
         }
       }
     }
+
+    /* ===== 1.7: VieNeu phát bằng native service =====
+       Bản 1.6 vòng lặp nằm trong JS (fetch + Audio.onended + setTimeout):
+       tắt màn hình WebView bị bóp/đóng băng nên hết đoạn là dừng im lặng.
+       Nay JS chỉ dựng hàng đợi đoạn (tối đa 400 đoạn, qua nhiều chương),
+       native sinh tiếng + phát + chuyển đoạn/chương + watchdog tự khôi
+       phục, báo vị trí về JS để tô sáng/lưu chỗ nghe dở. */
+    let vieneuNativeSeq = -1;
+    function vieneuNativeAvailable() {
+      return !!(window.LunaNative && LunaNative.vieneuPlayQueue);
+    }
+    function buildVieneuNativeQueue(seq) {
+      const book = state.current;
+      if (!book) return null;
+      const savedCh = book.position.ch, savedFlat = state.flat, savedRanges = state.paraRanges;
+      const items = [];
+      let totalChars = 0, hasMore = false;
+      const lastCh = state.stopAtChapterEnd ? savedCh : book.chapters.length - 1;
+      try {
+        for (let ch = savedCh; ch <= lastCh; ch++) {
+          book.position.ch = ch;
+          state.flat = flatOf(book, ch);
+          buildParaRanges(book.chapters[ch]);
+          let idx = (ch === savedCh) ? book.position.sent : 0;
+          while (idx < state.flat.length) {
+            while (idx < state.flat.length && isSkippedSentence(idx)) idx++;
+            if (idx >= state.flat.length) break;
+            const chunk = buildChunkAt(idx, state.flat.length);
+            if (!chunk || !chunk.text) { idx++; continue; }
+            let nextIdx = chunk.end;
+            while (nextIdx < state.flat.length && isSkippedSentence(nextIdx)) nextIdx++;
+            const atEnd = nextIdx >= state.flat.length;
+            const em = chunk.emotion || EMOTIONS.neutral;
+            items.push({
+              ch, sentStart: chunk.start, sentEnd: chunk.end,
+              chapterTitle: (book.chapters[ch] && book.chapters[ch].title) || ('Chương ' + (ch + 1)),
+              text: chunk.text, voice: chunk.voiceVieneu,
+              rate: (state.settings.rate || 1.25) * (em.rateMul || 1),
+              volume: Math.max(0.05, Math.min(1, em.vol || 1)),
+              pauseAfterMs: pauseMsBetween(chunk.end - 1, Math.min(nextIdx, state.flat.length - 1), atEnd)
+            });
+            totalChars += chunk.text.length;
+            idx = chunk.end;
+            if (items.length >= 400 || totalChars >= 120000) { hasMore = true; break; }
+          }
+          if (hasMore) break;
+        }
+      } catch (e) { /* giữ items đã dựng được */ }
+      finally {
+        book.position.ch = savedCh;
+        state.flat = savedFlat;
+        state.paraRanges = savedRanges;
+      }
+      if (!items.length) return null;
+      return {
+        server: vieneuBase(), bookId: String(book.id || ''), bookTitle: book.title || 'Nghe Sách Cùng Luna',
+        timerEndsAt: state.timerEndsAt || 0, stopAtChapterEnd: !!state.stopAtChapterEnd,
+        hasMore, items
+      };
+    }
+    function vieneuNativeStart(seq) {
+      const payload = buildVieneuNativeQueue(seq);
+      if (!payload) { advanceChapterOrStop(seq); return true; }
+      vieneuNativeSeq = seq;
+      try {
+        LunaNative.vieneuPlayQueue(JSON.stringify(payload));
+        return true;
+      } catch (e) { return false; }
+    }
+    function vieneuNativeSync(d) {
+      const book = state.current;
+      if (!book || !d || typeof d.ch !== 'number') return;
+      if (d.bookId && String(book.id || '') !== String(d.bookId)) return;
+      if (d.ch !== book.position.ch) {
+        book.position.ch = d.ch;
+        book.position.sent = d.sentStart || 0;
+        state.flat = flatOf(book, d.ch);
+        renderChapter();
+      } else if (typeof d.sentStart === 'number') {
+        book.position.sent = Math.min(d.sentStart, Math.max(state.flat.length - 1, 0));
+      }
+      markCurrent(false);
+      savePosition();
+      updateProgressUI();
+    }
+    window.__lunaVieneuEvent = function (type, json) {
+      let d = {};
+      try { d = JSON.parse(json || '{}'); } catch (e) {}
+      const book = state.current;
+      if (type === 'chunkStart') { noteFirstSound(); setAudioStatus(d.engine === 'device' ? '▶ Giọng máy đọc trước · VieNeu đang nạp' : '✅ Đang nghe bằng VieNeu.'); }
+      if (type === 'chunkStart' || type === 'chunkEnd') {
+        if (vieneuNativeSeq === state.speakSeq) { noteSpeechProgress(); vieneuNativeSync(d); }
+        return;
+      }
+      if (type === 'paused') { state.playing = false; state.paused = true; updatePlayButton(); vieneuNativeSync(d); savePosition(true); return; }
+      if (type === 'resumed') { state.playing = true; state.paused = false; updatePlayButton(); vieneuNativeSync(d); return; }
+      if (type === 'fallback') {
+        noteFirstSound();
+        if (book && typeof d.ch === 'number') vieneuNativeSync(d);
+        if (state.playing && vieneuNativeAvailable()) {
+          // 1.9: native ĐÃ tự xếp giọng máy đọc tiếp trong service.
+          // Bản cũ JS lại startQueued xếp thêm 240 đoạn chồng lên hàng
+          // đợi native -> hai hàng đợi tranh nhau, cancel lẫn nhau.
+          vieneuFailedAt = Date.now();
+          setAudioStatus('▶ Giọng máy đọc trước · VieNeu đang nạp');
+          const el = $('#vieneuStatus'); if (el) el.textContent = 'VieNeu chưa sẵn sàng (' + (d.why || 'máy chủ không phản hồi') + '). Đang nghe giọng máy; model tải/nạp xong bấm Nghe lại sẽ có VieNeu.';
+        } else if (state.playing) vieneuFallback(state.speakSeq, d.why || 'máy chủ VieNeu không phản hồi');
+        return;
+      }
+      if (type === 'done') {
+        vieneuNativeSync(d);
+        if (d.reason === 'more' && state.playing) { playFromCurrent(); return; }
+        if (d.reason === 'sleep') {
+          state.timerEndsAt = 0; state.settings.timerMinutes = 0;
+          dbSaveSettings(state.settings).catch(() => {}); renderTimerChips();
+          stopPlayback(); savePosition(true);
+          toast('Đã hết giờ hẹn, Luna dừng đọc tại đây nhé. Chúc Linh thư giãn!');
+          return;
+        }
+        if (d.reason === 'chapterEnd') {
+          state.stopAtChapterEnd = false; state.settings.timerMinutes = 0;
+          dbSaveSettings(state.settings).catch(() => {}); renderTimerChips();
+          stopPlayback(); savePosition(true); updateProgressUI();
+          toast('Đã nghe hết chương này — đúng hẹn Luna dừng tại đây nhé. Chúc Linh thư giãn!');
+          return;
+        }
+        stopPlayback(); savePosition(true); updateProgressUI();
+        if (d.reason === 'end') toast('Đã nghe hết cuốn sách này rồi. Hay quá Linh ơi!');
+      }
+    };
+    function vieneuNativeStop() {
+      try { if (window.LunaNative && LunaNative.vieneuStop) LunaNative.vieneuStop(); } catch (e) {}
+    }
+    // Mở lại app: đồng bộ vị trí native đã nghe tới khi màn hình tắt.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      try {
+        if (window.LunaNative && LunaNative.vieneuStateJson) {
+          const d = JSON.parse(LunaNative.vieneuStateJson() || '{}');
+          if (d && d.active) {
+            vieneuNativeSync(d);
+            state.playing = !!d.playing; state.paused = !d.playing;
+            updatePlayButton();
+          }
+        }
+      } catch (e) {}
+      refreshBatteryBtn();
+    });
+    function refreshBatteryBtn() {
+      const b = document.getElementById('batteryBtn');
+      if (!b) return;
+      let show = false;
+      try { show = !!(window.LunaNative && LunaNative.isBatteryExempt && !LunaNative.isBatteryExempt()); } catch (e) {}
+      b.style.display = show ? '' : 'none';
+    }
     async function vieneuStart(seq) {
       const book = state.current;
       if (!book || seq !== state.speakSeq) return;
@@ -4394,6 +4549,7 @@ service cloud.firestore {
       let idx = book.position.sent;
       if (state.flat[idx] == null) { advanceChapterOrStop(seq); return; }
       markCurrent(true);
+      if (vieneuNativeAvailable() && vieneuNativeStart(seq)) return; // 1.7 native phát, tắt màn hình không phụ thuộc JS
       vieneuNativeKeepAlive(true); // APK: foreground service + wake lock giữ phát tắt màn hình
       while (seq === state.speakSeq && state.playing) {
         while (idx < state.flat.length && isSkippedSentence(idx)) idx++;
@@ -4421,6 +4577,7 @@ service cloud.firestore {
           a.onended = () => finish(true);
           a.onerror = () => finish(false);
           a.onplay = () => {
+            noteFirstSound(); setAudioStatus('✅ Đang nghe bằng VieNeu.');
             noteSpeechProgress();
             advanceHighlight(chunk.start, seq, true);
             // Tô sáng dần các câu trong đoạn theo tỉ lệ độ dài
@@ -4492,6 +4649,9 @@ service cloud.firestore {
       renderVieneu();
       srv.addEventListener('change', () => { vieneuCfg.server = srv.value.trim(); vieneuSave(); });
       sel.addEventListener('change', () => { vieneuCfg.voice = sel.value; cancelVieneuPrefetch(); vieneuSave(); renderVieneu(); renderScriptChars(); if (state.playing && vieneuOn()) playFromCurrent(); });
+      const bb = $('#batteryBtn');
+      if (bb) bb.addEventListener('click', () => { try { LunaNative.openBatterySettings(); } catch (e) {} toast('Chọn “Cho phép” / không hạn chế pin cho Nghe Sách để tắt màn hình vẫn nghe đủ chương nhé.', 5200); });
+      refreshBatteryBtn();
       $('#vieneuTest').addEventListener('click', async () => {
         vieneuCfg.server = srv.value.trim(); vieneuSave();
         const el = $('#vieneuStatus');
@@ -4517,6 +4677,7 @@ service cloud.firestore {
     // Điểm vào đọc duy nhất: VieNeu nếu Linh bật, không thì hàng đợi giọng máy.
     function speakCurrent(seq) {
       if (vieneuOn()) { vieneuStart(seq); return; }
+      if (typeof vieneuNativeKeepAlive === 'function') vieneuNativeKeepAlive(true);
       startQueued(seq);
     }
 
@@ -4535,7 +4696,7 @@ service cloud.firestore {
     }
     function fillQueue(seq) {
       if (seq !== state.speakSeq || !state.playing) return;
-      const ahead = listenPrefs.pauseLevel === 'it' ? QUEUE_AHEAD : 1;
+      const ahead = window.LunaNative ? 240 : (listenPrefs.pauseLevel === 'it' ? QUEUE_AHEAD : 1); // 1.8: APK xếp sẵn 240 đoạn vào hàng đợi native, tắt màn hình JS đóng băng vẫn đọc tiếp (1.7 chỉ 2 đoạn)
       while (state.qPending < ahead && state.qNext < state.qRangeEnd) {
         while (state.qNext < state.qRangeEnd && isSkippedSentence(state.qNext)) state.qNext++;
         if (state.qNext >= state.qRangeEnd) break;
@@ -4566,12 +4727,16 @@ service cloud.firestore {
       u.onerror = (ev) => {
         if (seq !== state.speakSeq) return;
         if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+        lunaLog('Giọng máy lỗi lượt đọc: ' + (ev && ev.error || 'không rõ'));
+        if (!chunk.started) setAudioStatus('❌ Giọng máy lỗi (' + (ev && ev.error || 'không rõ') + ') — chi tiết trong Nhật ký.');
         onChunkEnd(chunk, seq); // một lượt lỗi thì bỏ qua, đi tiếp để không kẹt hàng đợi
       };
       state.qPending++;
       synth.speak(u);
     }
     function onChunkStart(chunk, seq) {
+      noteFirstSound();
+      setAudioStatus('✅ Đang nghe bằng giọng máy.');
       chunk.started = true;   // lượt này đã thật sự phát ra tiếng
       state.voiceRetry = 0;   // giọng đọc đang chạy tốt: xoá số lần thử lại
       state.qActive = chunk;
@@ -4729,10 +4894,81 @@ service cloud.firestore {
       bgNoticeVisible: () => { const el = $('#bgStopNotice'); return !!(el && !el.classList.contains('hidden')); }
     };
 
+    /* 2.0: trạng thái tiếng + nhật ký trong app, không nuốt lỗi im lặng */
+    const lunaLogLines = [];
+    function lunaLog(msg) {
+      const line = new Date().toTimeString().slice(0, 8) + ' ' + msg;
+      lunaLogLines.push(line); if (lunaLogLines.length > 200) lunaLogLines.shift();
+      const pre = $('#audioLog'); if (pre && !pre.classList.contains('hidden')) renderAudioLog();
+    }
+    function shortAudioStatus(msg) {
+      const m = String(msg || '');
+      if (/giọng máy.*VieNeu đang nạp|VieNeu đang nạp.*giọng máy/i.test(m)) return '▶ Giọng máy · VieNeu đang nạp';
+      if (/đang nghe bằng VieNeu|VieNeu phát/i.test(m)) return '✅ VieNeu';
+      if (/đang nghe bằng giọng máy|đang đọc bằng giọng máy|chuyển giọng máy/i.test(m)) return '✅ Giọng máy';
+      if (/chuẩn bị tiếng VieNeu|đang nạp|tải model|chưa sẵn sàng/i.test(m)) return '⏳ VieNeu đang nạp…';
+      if (/thiếu giọng|chưa có giọng/i.test(m)) return '⚠️ Thiếu giọng Việt · xem 📋';
+      if (/lỗi|thất bại/i.test(m)) return '❌ Lỗi tiếng · xem 📋';
+      if (/âm lượng media đang 0/i.test(m)) return '🔊 Đã nâng âm lượng';
+      if (/thử tiếng/i.test(m)) return '🔊 Đang thử tiếng…';
+      if (/câu thử|đường tiếng ổn/i.test(m)) return '✅ Tiếng ổn';
+      return m.length > 42 ? m.slice(0, 41) + '…' : m;
+    }
+    function setAudioStatus(msg) {
+      const el = $('#audioStatus'); if (el) { el.textContent = shortAudioStatus(msg); el.title = String(msg || ''); }
+      const vs = $('#vieneuStatus'); if (vs && /VieNeu|giọng máy|giọng Việt/i.test(String(msg))) vs.textContent = String(msg);
+      lunaLog(msg);
+    }
+    window.__lunaStatus = function (msg) { setAudioStatus(msg); };
+    function renderAudioLog() {
+      const pre = $('#audioLog'); if (!pre) return;
+      let native = [];
+      try { if (window.LunaNative && LunaNative.getLogJson) native = JSON.parse(LunaNative.getLogJson() || '[]'); } catch (e) {}
+      pre.textContent = '— Nhật ký native (Android) —\n' + (native.join('\n') || '(trống)')
+        + '\n\n— Nhật ký giao diện —\n' + (lunaLogLines.join('\n') || '(trống)');
+      pre.scrollTop = pre.scrollHeight;
+    }
+    (function initAudioDiag() {
+      const bt = $('#btnTestSound'), bl = $('#btnAudioLog');
+      if (bt) bt.addEventListener('click', () => {
+        setAudioStatus('🔊 Đang thử tiếng…');
+        if (window.LunaNative && LunaNative.testSound) { try { LunaNative.testSound(); return; } catch (e) { lunaLog('testSound native lỗi: ' + e.message); } }
+        // Web: bíp WebAudio + giọng máy trình duyệt
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AC(); const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(ctx.destination);
+          o.start(); o.stop(ctx.currentTime + 0.35);
+          lunaLog('Web bíp WebAudio xong, ctx=' + ctx.state);
+        } catch (e) { lunaLog('Web bíp lỗi: ' + e.message); }
+        if (synth) {
+          const u = new SpeechSynthesisUtterance('Chào Linh, Luna thử tiếng đây. Nghe được câu này là giọng máy ổn nhé.');
+          u.lang = 'vi-VN'; u.onstart = () => setAudioStatus('✅ Giọng máy đang đọc câu thử — đường tiếng ổn.');
+          u.onerror = (ev) => setAudioStatus('❌ Giọng máy lỗi: ' + (ev && ev.error || 'không rõ'));
+          synth.speak(u);
+        } else setAudioStatus('❌ Trình duyệt này không có giọng máy.');
+      });
+      if (bl) bl.addEventListener('click', () => {
+        const pre = $('#audioLog'); if (!pre) return;
+        pre.classList.toggle('hidden'); renderAudioLog();
+      });
+      lunaLog('App mở, LunaNative=' + !!window.LunaNative + ', speechSynthesis=' + !!synth);
+    })();
+    let firstSoundWatchdog = null;
+    function armFirstSoundWatchdog(seq) {
+      // 2.1: không cảnh báo lớn trên màn hình. Chỉ ghi nhật ký thầm lặng
+      // để xem trong 📋/cài đặt, trạng thái nhỏ vẫn hiện VieNeu/giọng máy.
+      clearTimeout(firstSoundWatchdog);
+      firstSoundWatchdog = setTimeout(() => {
+        if (seq === state.speakSeq && state.playing) lunaLog('12 giây chưa ghi nhận tiếng bắt đầu (chỉ ghi nhật ký, không hiện cảnh báo).');
+      }, 12000);
+    }
+    function noteFirstSound() { clearTimeout(firstSoundWatchdog); }
+
     function playFromCurrent() {
       const book = state.current;
       if (!book) return;
-      if (!synth && !vieneuOn()) { toast('Thiết bị này chưa hỗ trợ giọng đọc. Linh thử mở bằng Chrome nhé.'); return; }
+      if (!synth && !vieneuOn()) { toast('Thiết bị này chưa bật giọng đọc. Hãy kiểm tra phần Đầu ra văn bản thành giọng nói trong Cài đặt máy nhé.'); return; }
       closeSettingsPanel(); // bắt đầu phát thì tự thu gọn mục cài đặt cho thoáng chữ
       /* Kẹp vị trí vào trong chương trước khi phát: dữ liệu vị trí do
          bản app cũ lưu có thể đang nằm ngay sau câu cuối (lỗi cũ);
@@ -4744,8 +4980,13 @@ service cloud.firestore {
       state.voiceRetry = 0;
       const seq = ++state.speakSeq;
       resetQueue();
-      vieneuStopAudio();
+      const useNativeVieneu = vieneuOn() && vieneuNativeAvailable();
+      // 1.9: luôn xoá hàng đợi giọng máy cũ trước khi phát lượt mới.
+      // Hàng đợi fallback native (id 900000+) không nằm trong bridge nên
+      // synth.speaking/pending có thể false trong khi máy vẫn đang đọc;
+      // chỉ cancel khi speaking (bản Linh sửa) sẽ để hai giọng chồng nhau.
       if (synth) synth.cancel();
+      if (!useNativeVieneu) { vieneuNativeStop(); vieneuStopAudio(); }
       state.playing = true;
       state.paused = false;
       state.userStopped = false;
@@ -4759,6 +5000,8 @@ service cloud.firestore {
       acquireWakeLock();
       updateMediaSession();
       updatePlayButton();
+      setAudioStatus(vieneuOn() ? '▶ Giọng máy đọc trước · VieNeu đang nạp' : '▶ Giọng máy');
+      armFirstSoundWatchdog(seq);
       speakCurrent(seq);
     }
     function advanceChapterOrStop(seq) {
@@ -4796,6 +5039,7 @@ service cloud.firestore {
       state.speakSeq++;
       if (typeof cancelVieneuPrefetch === 'function') cancelVieneuPrefetch();
       resetQueue();
+      vieneuNativeStop();
       vieneuStopAudio();
       if (synth) synth.cancel();
       state.playing = false;
@@ -5794,7 +6038,7 @@ service cloud.firestore {
           '2. Chọn <b>“Thêm vào Màn hình chính”</b> (Add to Home Screen).<br>' +
           '3. Bấm <b>Thêm</b> — icon app sẽ xuất hiện ngoài màn hình chính.</p>';
       } else {
-        $('#installHelp').innerHTML = '<p>Trên Android Chrome, Linh bấm nút menu <b>⋮</b> ở góc phải trên của trình duyệt, rồi chọn <b>“Cài đặt ứng dụng”</b> hoặc <b>“Thêm vào Màn hình chính”</b> nhé.</p>' +
+        $('#installHelp').innerHTML = '<p>Trên Android, Linh bấm nút menu <b>⋮</b> ở góc phải trên của trình duyệt, rồi chọn <b>“Cài đặt ứng dụng”</b> hoặc <b>“Thêm vào Màn hình chính”</b> nhé.</p>' +
           '<p>Nếu chưa thấy mục này, Linh cứ mở app bằng link chính thức (trang đã cài đặt sẵn file cấu hình) rồi thử lại giúp Luna.</p>';
       }
       openSheet('installSheet');
