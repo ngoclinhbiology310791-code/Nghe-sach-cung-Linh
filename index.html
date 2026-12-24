@@ -367,6 +367,364 @@
       .dock .chip { min-height: 44px; }
       .voice-row select { min-height: 46px; }
       .list-item { padding: 9px 12px; margin-bottom: 6px; min-height: 46px; }
+
+      /* ============================================================
+         NÂNG CẤP GIAO DIỆN 3D LONG LANH (v2.5 — Tactile 3D Glossy)
+         ============================================================ */
+      :root {
+        --bg-grad: radial-gradient(circle at 15% 0%, #fffaf0 0%, #f7ebd6 52%, #efe0c5 100%);
+        --card-grad: linear-gradient(165deg, #ffffff 0%, #fffbf2 58%, #f7ebd7 100%);
+        --btn-grad: linear-gradient(180deg, #ffffff 0%, #fbf3e4 100%);
+        --btn-edge: #d8c3a5;
+        --primary-grad: linear-gradient(180deg, #d87a3e 0%, #b55d28 55%, #9a4a1c 100%);
+        --primary-edge: #6f3311;
+        --gold-grad: linear-gradient(180deg, #b8824c 0%, #8e5c31 55%, #734722 100%);
+        --gold-edge: #4e2f14;
+        --glass-bg: rgba(255, 252, 245, 0.86);
+        --inset-light: rgba(255, 255, 255, 0.92);
+        --shadow-3d:
+          0 1px 0 rgba(255, 255, 255, 0.95) inset,
+          0 -2px 0 rgba(168, 134, 94, 0.16) inset,
+          0 8px 20px -6px rgba(102, 62, 24, 0.16),
+          0 3px 6px -2px rgba(102, 62, 24, 0.10);
+        --shadow-3d-hover:
+          0 1px 0 rgba(255, 255, 255, 0.98) inset,
+          0 -2px 0 rgba(168, 134, 94, 0.22) inset,
+          0 14px 28px -8px rgba(102, 62, 24, 0.22),
+          0 5px 10px -3px rgba(102, 62, 24, 0.12);
+        --track-inset: inset 0 2px 5px rgba(84, 52, 20, 0.22), 0 1px 0 rgba(255, 255, 255, 0.85);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg-grad: radial-gradient(circle at 18% 0%, #2d2014 0%, #1d140c 55%, #130d08 100%);
+          --card-grad: linear-gradient(165deg, #352517 0%, #291c11 60%, #21160d 100%);
+          --btn-grad: linear-gradient(180deg, #3d2c1c 0%, #2c1f13 100%);
+          --btn-edge: #150e08;
+          --primary-grad: linear-gradient(180deg, #f3a159 0%, #dc8238 55%, #be6923 100%);
+          --primary-edge: #7b4010;
+          --gold-grad: linear-gradient(180deg, #f7b971 0%, #dc9447 55%, #bc7730 100%);
+          --gold-edge: #774716;
+          --glass-bg: rgba(38, 26, 16, 0.88);
+          --inset-light: rgba(255, 224, 180, 0.16);
+          --shadow-3d:
+            0 1px 0 rgba(255, 222, 178, 0.16) inset,
+            0 -2px 0 rgba(0, 0, 0, 0.45) inset,
+            0 10px 24px -6px rgba(0, 0, 0, 0.58),
+            0 3px 8px -2px rgba(0, 0, 0, 0.45);
+          --shadow-3d-hover:
+            0 1px 0 rgba(255, 226, 186, 0.24) inset,
+            0 -2px 0 rgba(0, 0, 0, 0.5) inset,
+            0 16px 30px -6px rgba(0, 0, 0, 0.68),
+            0 5px 12px -3px rgba(0, 0, 0, 0.5);
+          --track-inset: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 220, 170, 0.08);
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg-grad: radial-gradient(circle at 18% 0%, #2d2014 0%, #1d140c 55%, #130d08 100%);
+        --card-grad: linear-gradient(165deg, #352517 0%, #291c11 60%, #21160d 100%);
+        --btn-grad: linear-gradient(180deg, #3d2c1c 0%, #2c1f13 100%);
+        --btn-edge: #150e08;
+        --primary-grad: linear-gradient(180deg, #f3a159 0%, #dc8238 55%, #be6923 100%);
+        --primary-edge: #7b4010;
+        --gold-grad: linear-gradient(180deg, #f7b971 0%, #dc9447 55%, #bc7730 100%);
+        --gold-edge: #774716;
+        --glass-bg: rgba(38, 26, 16, 0.88);
+        --inset-light: rgba(255, 224, 180, 0.16);
+        --shadow-3d:
+          0 1px 0 rgba(255, 222, 178, 0.16) inset,
+          0 -2px 0 rgba(0, 0, 0, 0.45) inset,
+          0 10px 24px -6px rgba(0, 0, 0, 0.58),
+          0 3px 8px -2px rgba(0, 0, 0, 0.45);
+        --shadow-3d-hover:
+          0 1px 0 rgba(255, 226, 186, 0.24) inset,
+          0 -2px 0 rgba(0, 0, 0, 0.5) inset,
+          0 16px 30px -6px rgba(0, 0, 0, 0.68),
+          0 5px 12px -3px rgba(0, 0, 0, 0.5);
+        --track-inset: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 220, 170, 0.08);
+      }
+
+      body {
+        background: var(--bg-grad);
+        background-attachment: fixed;
+        min-height: 100vh;
+      }
+
+      /* Thẻ nội dung nổi 3D có chiều sâu & viền bắt sáng */
+      .continue-card, .account-card, .add-card, .book-card, .reader {
+        background: var(--card-grad);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow-3d);
+        transition: transform 0.22s cubic-bezier(.22,.68,0,1.2), box-shadow 0.22s ease;
+        position: relative;
+      }
+      .continue-card {
+        border-color: rgba(176, 94, 43, 0.35);
+      }
+      .book-card:hover, .continue-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-3d-hover);
+      }
+
+      /* Bìa sách dạng quyển sách 3D có gáy cong bắt sáng & bóng đổ */
+      .cover {
+        position: relative;
+        border-radius: 5px 10px 10px 5px;
+        background: linear-gradient(135deg, #f3dec0 0%, #dfc096 100%);
+        border: 1px solid rgba(138, 90, 51, 0.35);
+        box-shadow:
+          -3px 4px 10px rgba(68, 38, 12, 0.26),
+          inset 0 1px 0 rgba(255, 255, 255, 0.7),
+          inset 3px 0 6px rgba(255, 255, 255, 0.38);
+        font-weight: 700;
+        text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
+      }
+      .cover::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(90deg,
+          rgba(255, 255, 255, 0.42) 0%,
+          rgba(0, 0, 0, 0.18) 9%,
+          rgba(255, 255, 255, 0.28) 15%,
+          rgba(255, 255, 255, 0.04) 26%,
+          transparent 45%,
+          rgba(0, 0, 0, 0.08) 100%);
+        pointer-events: none;
+      }
+      :root[data-theme="dark"] .cover {
+        background: linear-gradient(135deg, #5c3f24 0%, #3a2614 100%);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      }
+
+      /* Nút bấm nổi 3D bấm lún thực tế */
+      .btn, .icon-btn, .chip {
+        background: var(--btn-grad);
+        border: 1px solid var(--line);
+        box-shadow:
+          0 1px 0 var(--inset-light) inset,
+          0 3px 0 var(--btn-edge),
+          0 6px 12px -4px rgba(84, 50, 18, 0.22);
+        transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn:active:not(:disabled), .icon-btn:active:not(:disabled), .chip:active:not(:disabled) {
+        transform: translateY(2.5px) scale(0.99);
+        box-shadow:
+          0 1px 0 var(--inset-light) inset,
+          0 1px 0 var(--btn-edge),
+          0 2px 5px -2px rgba(84, 50, 18, 0.2);
+      }
+      .btn.primary, .chip.on, .ctl.tool.on {
+        background: var(--primary-grad);
+        border-color: rgba(255, 255, 255, 0.22);
+        color: var(--accent-ink);
+        box-shadow:
+          0 1.5px 0 rgba(255, 255, 255, 0.42) inset,
+          0 3.5px 0 var(--primary-edge),
+          0 8px 16px -4px rgba(176, 94, 43, 0.45);
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+      }
+      .btn.primary:active:not(:disabled), .chip.on:active:not(:disabled), .ctl.tool.on:active:not(:disabled) {
+        transform: translateY(2.5px) scale(0.99);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.35) inset,
+          0 1px 0 var(--primary-edge),
+          0 3px 8px -2px rgba(176, 94, 43, 0.35);
+      }
+      .btn.gold {
+        background: var(--gold-grad);
+        border-color: rgba(255, 240, 210, 0.28);
+        box-shadow:
+          0 1.5px 0 rgba(255, 245, 220, 0.42) inset,
+          0 3.5px 0 var(--gold-edge),
+          0 8px 16px -4px rgba(138, 90, 51, 0.42);
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+      }
+      .btn.gold:active:not(:disabled) {
+        transform: translateY(2.5px);
+        box-shadow:
+          0 1px 0 rgba(255, 245, 220, 0.3) inset,
+          0 1px 0 var(--gold-edge),
+          0 3px 6px -2px rgba(138, 90, 51, 0.3);
+      }
+
+      /* Thanh tiến trình 3D rãnh khắc chìm + lõi thủy tinh lấp lánh */
+      .bar {
+        height: 10px;
+        border-radius: 99px;
+        background: var(--surface-2);
+        box-shadow: var(--track-inset);
+        padding: 1px;
+      }
+      .bar > i {
+        background: linear-gradient(90deg, #c96c31 0%, #eb9b4f 50%, #c96c31 100%);
+        background-size: 200% 100%;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.55) inset,
+          0 0 8px rgba(224, 139, 69, 0.45);
+        animation: lunaBarShimmer 3.5s linear infinite;
+        transition: width 0.35s ease;
+      }
+      @keyframes lunaBarShimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: 0% 0; }
+      }
+
+      /* Đầu trang trình nghe kính mờ nổi 3D */
+      .player-head {
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--line);
+        border-radius: 0 0 16px 16px;
+        padding: 6px 10px 8px;
+        margin: 0 -10px;
+        box-shadow: 0 6px 16px -8px rgba(80, 48, 16, 0.22);
+      }
+
+      /* Khung đọc sách 3D sang trọng + highlight câu đang nghe phát sáng nhẹ */
+      .reader {
+        padding: 16px 15px 20px;
+        margin-top: 10px;
+      }
+      .sent.now {
+        background: linear-gradient(180deg, rgba(255, 232, 168, 0.95) 0%, var(--hl) 100%);
+        box-shadow: 0 2px 8px rgba(176, 94, 43, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        border-radius: 6px;
+      }
+      :root[data-theme="dark"] .sent.now {
+        background: linear-gradient(180deg, #8e641d 0%, #6d4b13 100%);
+        box-shadow: 0 2px 10px rgba(224, 139, 69, 0.28), inset 0 1px 0 rgba(255, 230, 175, 0.28);
+      }
+
+      /* Dock điều khiển kính mờ 3D + Nút Play viên ngọc phát sáng */
+      .dock {
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        border-top: 1px solid rgba(255, 255, 255, 0.45);
+        box-shadow:
+          0 1px 0 var(--inset-light) inset,
+          0 -8px 26px rgba(72, 42, 14, 0.20);
+      }
+      .ctl.tool {
+        background: var(--btn-grad);
+        border-radius: 12px;
+        box-shadow:
+          0 1px 0 var(--inset-light) inset,
+          0 3px 0 var(--btn-edge),
+          0 4px 8px -3px rgba(84, 50, 18, 0.2);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .ctl.tool:active:not(:disabled) {
+        transform: translateY(2.5px);
+        box-shadow:
+          0 1px 0 var(--inset-light) inset,
+          0 1px 0 var(--btn-edge);
+      }
+      .ctl.play {
+        position: relative;
+        background: radial-gradient(circle at 32% 26%, #f5a665 0%, #c8662c 52%, #8e3d13 100%);
+        border: 1.5px solid rgba(255, 235, 205, 0.55);
+        box-shadow:
+          0 2px 3px rgba(255, 255, 255, 0.48) inset,
+          0 -3px 5px rgba(82, 32, 6, 0.48) inset,
+          0 4px 0 var(--primary-edge),
+          0 10px 20px -4px rgba(176, 94, 43, 0.55);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        transition: transform 0.14s ease, box-shadow 0.14s ease;
+      }
+      .ctl.play::before {
+        content: "";
+        position: absolute;
+        top: 4px; left: 9px; right: 9px; height: 13px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+        pointer-events: none;
+      }
+      .ctl.play:active {
+        transform: translateY(3px) scale(0.96);
+        box-shadow:
+          0 1px 2px rgba(255, 255, 255, 0.35) inset,
+          0 1px 0 var(--primary-edge),
+          0 4px 10px -2px rgba(176, 94, 43, 0.45);
+      }
+      .ctl.play.is-playing {
+        animation: lunaPlayGlow 2.2s ease-in-out infinite;
+      }
+      @keyframes lunaPlayGlow {
+        0%, 100% {
+          box-shadow:
+            0 2px 3px rgba(255, 255, 255, 0.48) inset,
+            0 -3px 5px rgba(82, 32, 6, 0.48) inset,
+            0 4px 0 var(--primary-edge),
+            0 0 0 0 rgba(224, 139, 69, 0.55),
+            0 10px 20px -4px rgba(176, 94, 43, 0.55);
+        }
+        50% {
+          box-shadow:
+            0 2px 3px rgba(255, 255, 255, 0.55) inset,
+            0 -3px 5px rgba(82, 32, 6, 0.48) inset,
+            0 4px 0 var(--primary-edge),
+            0 0 0 9px rgba(224, 139, 69, 0),
+            0 12px 24px -3px rgba(224, 139, 69, 0.72);
+        }
+      }
+
+      /* Sheet / Hộp thoại & Danh sách nổi 3D */
+      .sheet-back {
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+      }
+      .sheet {
+        background: var(--card-grad);
+        border: 1px solid var(--line);
+        box-shadow:
+          0 1.5px 0 var(--inset-light) inset,
+          0 -10px 36px rgba(28, 16, 6, 0.35);
+      }
+      .list-item {
+        background: var(--btn-grad);
+        box-shadow:
+          0 1px 0 var(--inset-light) inset,
+          0 2px 0 var(--btn-edge),
+          0 4px 10px -4px rgba(84, 50, 18, 0.16);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .list-item:active {
+        transform: translateY(1.5px);
+      }
+      .list-item.current {
+        background: linear-gradient(165deg, var(--surface-2) 0%, var(--surface) 100%);
+        border-color: var(--accent);
+        box-shadow:
+          0 1px 0 var(--inset-light) inset,
+          0 0 0 1px rgba(176, 94, 43, 0.25),
+          0 6px 14px -4px rgba(176, 94, 43, 0.28);
+      }
+
+      /* Ô nhập liệu khắc chìm 3D nhẹ */
+      .paste-box input[type="text"], .paste-box textarea, .note-input, .pron-input,
+      .auth-form input, .voice-row select, .voice-row input {
+        box-shadow: inset 0 2px 5px rgba(80, 50, 20, 0.10), 0 1px 0 var(--inset-light);
+      }
+
+      /* Thông báo Toast nổi 3D */
+      #toast {
+        background: linear-gradient(180deg, #433022 0%, #2a1d13 100%);
+        color: #fff8ec;
+        border: 1px solid rgba(255, 224, 180, 0.22);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+
+      /* Tôn trọng chế độ giảm chuyển động của máy */
+      @media (prefers-reduced-motion: reduce) {
+        .bar > i, .ctl.play.is-playing { animation: none; }
+      }
+
     </style>
   </head>
   <body>
@@ -380,6 +738,34 @@
         </div>
 
         <div id="continueSlot"></div>
+
+        <div class="account-card" id="accountCard">
+          <div id="accountSignedOut">
+            <h3>☁️ Đồng bộ APK ↔ GitHub</h3>
+            <p class="account-note"><b>APK và GitHub là hai kho riêng trên máy</b> (APK: appassets.androidplatform.net, GitHub: github.io) nên danh sách không tự giống nhau. Muốn đồng bộ: đăng nhập <b>cùng một email</b> ở cả APK lẫn GitHub, rồi bấm <b>Đồng bộ ngay</b> ở mỗi nơi. Chưa đăng nhập thì mỗi nơi giữ danh sách riêng.</p>
+            <button class="btn primary" id="btnOpenAuth" type="button">Đăng nhập / Tạo tài khoản</button>
+            <p class="account-note hidden" id="accountUnavailable" style="margin-top:12px">Hiện chưa tải được phần đăng nhập (có thể do mất mạng). Linh kiểm tra mạng rồi tải lại trang nhé — thư viện trên máy vẫn nghe bình thường.</p>
+          </div>
+          <div id="accountSignedIn" class="hidden">
+            <h3>☁️ Kho sách của <span id="accountEmail"></span></h3>
+            <p class="account-note" id="syncStatus">Đang kiểm tra đồng bộ…</p>
+            <div class="bar hidden" id="syncProgressWrap" style="margin-bottom:12px"><i id="syncProgressBar" style="width:0%"></i></div>
+            <div class="add-actions">
+              <button class="btn" id="btnSyncNow" type="button">🔄 Đồng bộ ngay</button>
+              <button class="btn" id="btnSignOut" type="button">Đăng xuất</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="account-card" id="backupCard">
+          <h3>💾 Chuyển danh sách bằng file (không cần tài khoản)</h3>
+          <details class="backup-note"><summary>Xuất ở nơi này, nhập ở nơi kia là danh sách + tiến độ giống nhau</summary><p style="margin:8px 0 0">Xuất một file dự phòng chứa toàn bộ thư viện (sách, chỗ nghe dở, câu đã ghim, dấu trang kèm ghi chú và cài đặt nghe) để Linh giữ riêng. Đổi máy hoặc lỡ xoá dữ liệu thì nhập lại file này là khôi phục được.</p></details>
+          <div class="add-actions">
+            <button class="btn" id="btnExportBackup" type="button">⬇️ Xuất danh sách + sách</button>
+            <button class="btn" id="btnImportBackup" type="button">⬆️ Nhập danh sách + sách</button>
+          </div>
+          <input type="file" id="backupInput" class="hidden" accept=".json,application/json" />
+        </div>
 
         <h2 class="section">Thêm sách mới</h2>
         <div class="add-card" id="addCard">
@@ -409,33 +795,6 @@
 
         <h2 class="section">Thư viện của Linh</h2>
         <div id="bookList"></div>
-        <div class="account-card" id="accountCard">
-          <div id="accountSignedOut">
-            <h3>☁️ Kho sách theo tài khoản</h3>
-            <p class="account-note">Đăng nhập để sách, chỗ nghe dở và câu đã ghim tự sao lưu lên kho riêng của Linh — đổi điện thoại hay xoá dữ liệu trình duyệt cũng không mất sách. Chưa đăng nhập thì app vẫn nghe bình thường trên máy này.</p>
-            <button class="btn primary" id="btnOpenAuth" type="button">Đăng nhập / Tạo tài khoản</button>
-            <p class="account-note hidden" id="accountUnavailable" style="margin-top:12px">Hiện chưa tải được phần đăng nhập (có thể do mất mạng). Linh kiểm tra mạng rồi tải lại trang nhé — thư viện trên máy vẫn nghe bình thường.</p>
-          </div>
-          <div id="accountSignedIn" class="hidden">
-            <h3>☁️ Kho sách của <span id="accountEmail"></span></h3>
-            <p class="account-note" id="syncStatus">Đang kiểm tra đồng bộ…</p>
-            <div class="bar hidden" id="syncProgressWrap" style="margin-bottom:12px"><i id="syncProgressBar" style="width:0%"></i></div>
-            <div class="add-actions">
-              <button class="btn" id="btnSyncNow" type="button">🔄 Đồng bộ ngay</button>
-              <button class="btn" id="btnSignOut" type="button">Đăng xuất</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="account-card" id="backupCard">
-          <h3>💾 Sao lưu thư viện</h3>
-          <details class="backup-note"><summary>Xuất file dự phòng để giữ riêng / khôi phục khi đổi máy</summary><p style="margin:8px 0 0">Xuất một file dự phòng chứa toàn bộ thư viện (sách, chỗ nghe dở, câu đã ghim, dấu trang kèm ghi chú và cài đặt nghe) để Linh giữ riêng. Đổi máy hoặc lỡ xoá dữ liệu thì nhập lại file này là khôi phục được.</p></details>
-          <div class="add-actions">
-            <button class="btn" id="btnExportBackup" type="button">⬇️ Xuất file dự phòng</button>
-            <button class="btn" id="btnImportBackup" type="button">⬆️ Nhập file dự phòng</button>
-          </div>
-          <input type="file" id="backupInput" class="hidden" accept=".json,application/json" />
-        </div>
 
       </section>
 
@@ -470,6 +829,7 @@
               <p id="audioStatus" role="status" title="Trạng thái tiếng" style="flex:1;margin:0;font-size:.82rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🔊 Sẵn sàng</p>
               <button class="chip" id="btnTestSound" type="button" title="Thử tiếng" aria-label="Thử tiếng" style="padding:4px 9px">🔊</button>
               <button class="chip" id="btnAudioLog" type="button" title="Nhật ký tiếng" aria-label="Nhật ký tiếng" style="padding:4px 9px">📋</button>
+              <button class="chip hidden" id="btnCopyLog" type="button" title="Sao chép nhật ký" aria-label="Sao chép nhật ký" style="padding:4px 9px;font-size:.78rem">📄 Chép</button>
             </div>
             <pre id="audioLog" class="hidden" style="max-height:180px;overflow:auto;white-space:pre-wrap;font-size:.8rem;background:rgba(127,127,127,.12);border-radius:10px;padding:10px;margin:8px 0 0"></pre>
             <div class="settings-panel" id="settingsPanel">
@@ -521,7 +881,7 @@
                   <button class="chip" id="vieneuPreview" type="button">Nghe thử giọng</button>
                   <button class="chip" id="batteryBtn" type="button" style="display:none;background:#b45309;color:#fff;font-weight:800;padding:12px 16px">🔋 BẮT BUỘC: Tắt tối ưu pin cho Nghe Sách (tắt màn hình mới nghe đủ chương)</button>
                 </div>
-                <p class="voice-note" id="vieneuStatus">VieNeu chạy thẳng trên điện thoại này, đủ 33 giọng Việt 48 kHz, không cần máy tính. Lần đầu bật cần Wi-Fi tải model khoảng 179 MB, sau đó nghe offline. Bản 2.3: native giữ hàng đợi qua chương, mất audio focus chỉ tạm dừng rồi tự nối; giọng máy đọc trước ngay, VieNeu sinh song song, sẵn thì chuyển ở đoạn sau; trạng thái nhỏ một hàng, chi tiết lỗi/nạp model xem ở đây và Nhật ký 📋. Honor: bấm nút 🔋 ở trên chọn Cho phép/Không hạn chế; thêm Cài đặt → Pin → Khởi chạy ứng dụng → Nghe Sách Cùng Luna → Quản lý thủ công, bật Tự khởi chạy + Khởi chạy phụ + Chạy nền; khóa app trong đa nhiệm (vuốt xuống biểu tượng khóa).</p>
+                <p class="voice-note" id="vieneuStatus">VieNeu chạy thẳng trên điện thoại này, đủ 33 giọng Việt 48 kHz, không cần máy tính. Lần đầu bật cần Wi-Fi tải model khoảng 179 MB, sau đó nghe offline. Bản 2.5: giao diện 3D, nút chép nhật ký, hàng đợi native dài xuyên nhiều chương; đồng bộ APK ↔ GitHub rõ ràng, tự kéo khi mở lại app; native giữ hàng đợi qua chương, mất audio focus chỉ tạm dừng rồi tự nối; giọng máy đọc trước ngay, VieNeu sinh song song, sẵn thì chuyển ở đoạn sau; trạng thái nhỏ một hàng, chi tiết lỗi/nạp model xem ở đây và Nhật ký 📋. Honor: bấm nút 🔋 ở trên chọn Cho phép/Không hạn chế; thêm Cài đặt → Pin → Khởi chạy ứng dụng → Nghe Sách Cùng Luna → Quản lý thủ công, bật Tự khởi chạy + Khởi chạy phụ + Chạy nền; khóa app trong đa nhiệm (vuốt xuống biểu tượng khóa).</p>
               </div>
               <div class="settings-group">
                 <p class="dock-label">🎭 Kịch bản đa giọng theo cuốn</p>
@@ -2314,6 +2674,25 @@ service cloud.firestore {
           var remoteMap = {};
           remoteMetas.forEach(function (m) { remoteMap[m.id] = m; });
           var locals = await store.listBooks();
+          // Cùng một cuốn nạp riêng ở APK và GitHub sẽ có id khác nhau:
+          // nhận diện theo hash nội dung, gộp về id trên kho để không trùng danh sách.
+          var remoteByHash = {};
+          remoteMetas.forEach(function (m) { if (m.contentHash) remoteByHash[m.contentHash] = m; });
+          for (var di = 0; di < locals.length; di++) {
+            var lb = locals[di];
+            if (lb.needsDownload || remoteMap[lb.id]) continue;
+            var lh = contentHash(JSON.stringify(lb.chapters || []));
+            var rm = remoteByHash[lh];
+            if (!rm || rm.id === lb.id) continue;
+            var merged = Object.assign({}, lb, { id: rm.id });
+            if ((rm.positionUpdatedAt || 0) > (lb.positionUpdatedAt || 0)) { merged.position = rm.position || merged.position; merged.positionUpdatedAt = rm.positionUpdatedAt || 0; }
+            if ((rm.favoritesUpdatedAt || 0) > (lb.favoritesUpdatedAt || 0)) { merged.favorites = rm.favorites || []; merged.favoritesUpdatedAt = rm.favoritesUpdatedAt || 0; }
+            if ((rm.bookmarksUpdatedAt || 0) > (lb.bookmarksUpdatedAt || 0)) { merged.bookmarks = rm.bookmarks || []; merged.bookmarksUpdatedAt = rm.bookmarksUpdatedAt || 0; }
+            merged.cloud = markersOf(uid, rm);
+            await store.putBook(merged);
+            await store.removeBook(lb.id);
+            locals[di] = merged;
+          }
           var totalSteps = Math.max(locals.length + remoteMetas.length, 1);
           var doneSteps = 0;
           for (var i = 0; i < locals.length; i++) {
@@ -4451,7 +4830,7 @@ service cloud.firestore {
             });
             totalChars += chunk.text.length;
             idx = chunk.end;
-            if (items.length >= 400 || totalChars >= 120000) { hasMore = true; break; }
+            if (items.length >= 1500 || totalChars >= 500000) { hasMore = true; break; } // v2.5: gom dài xuyên nhiều chương để tắt màn hình không gọi lại JS
           }
           if (hasMore) break;
         }
@@ -4981,7 +5360,21 @@ service cloud.firestore {
       });
       if (bl) bl.addEventListener('click', () => {
         const pre = $('#audioLog'); if (!pre) return;
-        pre.classList.toggle('hidden'); renderAudioLog();
+        const hidden = pre.classList.toggle('hidden');
+        const bc = $('#btnCopyLog'); if (bc) bc.classList.toggle('hidden', hidden);
+        if (!hidden) renderAudioLog();
+      });
+      const bc = $('#btnCopyLog');
+      if (bc) bc.addEventListener('click', async () => {
+        renderAudioLog();
+        const txt = ($('#audioLog') && $('#audioLog').textContent) || '';
+        try {
+          await navigator.clipboard.writeText(txt);
+          toast('Đã sao chép toàn bộ Nhật ký tiếng — Linh dán gửi đi kiểm tra nhé!');
+        } catch (e) {
+          try { const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Đã sao chép Nhật ký tiếng — Linh dán gửi đi kiểm tra nhé!'); }
+          catch(e2){ toast('Chưa chép tự động được, Linh chụp màn hình khung nhật ký nhé.'); }
+        }
       });
       lunaLog('App mở, LunaNative=' + !!window.LunaNative + ', speechSynthesis=' + !!synth);
     })();
@@ -5085,7 +5478,10 @@ service cloud.firestore {
       updatePlayButton();
     }
     function updatePlayButton() {
-      $('#btnPlay').textContent = state.playing ? '⏸' : '▶';
+      const b = $('#btnPlay');
+      if (!b) return;
+      b.textContent = state.playing ? '⏸' : '▶';
+      b.classList.toggle('is-playing', !!state.playing);
     }
     $('#btnPlay').addEventListener('click', () => {
       if (!state.current) return;
@@ -5937,6 +6333,13 @@ service cloud.firestore {
           books, prefs, display: display || null
         };
         const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+        const d0 = new Date();
+        const stamp0 = d0.getFullYear() + String(d0.getMonth() + 1).padStart(2, '0') + String(d0.getDate()).padStart(2, '0');
+        if (window.__lunaSaveBlob) { // APK: lưu thẳng vào Download qua native
+          window.__lunaSaveBlob(blob, 'nghe-sach-cung-luna-sao-luu-' + stamp0 + '.json');
+          toast('Đã xuất danh sách + sách (' + books.length + ' cuốn) vào thư mục Download. Linh nhập file này ở nơi kia (GitHub/APK) nhé.', 6200);
+          return;
+        }
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         const d = new Date();
@@ -5997,7 +6400,12 @@ service cloud.firestore {
           book.position = book.position || { ch: 0, sent: 0 };
           book.needsDownload = false;
           if (mode === 'merge') {
-            const cur = state.books.find((b) => b.id === book.id);
+            let cur = state.books.find((b) => b.id === book.id);
+            if (!cur && window.__lunaSync) { // cùng cuốn nạp riêng hai nơi: id khác, nội dung giống
+              const h = window.__lunaSync.contentHash(JSON.stringify(book.chapters || []));
+              cur = state.books.find((b) => !b.needsDownload && window.__lunaSync.contentHash(JSON.stringify(b.chapters || [])) === h);
+              if (cur) book.id = cur.id;
+            }
             if (cur) {
               if ((book.updatedAt || 0) >= (cur.updatedAt || 0)) { await dbPutBook(book); replaced++; }
               else skipped++;
@@ -6123,6 +6531,8 @@ service cloud.firestore {
     let accUser = null;
     let accEngine = null;
     let accSyncing = false;
+    let accSyncPending = null;
+    let accLastAutoSync = 0;
     let accPushTimer = null;
 
     /* ---------- Cổng local: bọc IndexedDB sẵn có ---------- */
@@ -6238,7 +6648,8 @@ service cloud.firestore {
     }
 
     async function runSync(full) {
-      if (!accUser || !accEngine || accSyncing) return;
+      if (!accUser || !accEngine) return;
+      if (accSyncing) { accSyncPending = accSyncPending || !!full; return; }
       accSyncing = true;
       try {
         if (full) await accEngine.syncAll(accUser.uid);
@@ -6250,8 +6661,20 @@ service cloud.firestore {
         syncErrorStatus(err);
       } finally {
         accSyncing = false;
+        if (accSyncPending !== null) { const again = accSyncPending; accSyncPending = null; runSync(again); }
       }
     }
+    // Mở lại app / quay lại thẻ: tự kéo thay đổi từ nơi kia (APK <-> GitHub)
+    function autoPullSync() {
+      if (!accUser || !accEngine || document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (now - accLastAutoSync < 30000) return;
+      accLastAutoSync = now;
+      runSync(true);
+    }
+    document.addEventListener('visibilitychange', autoPullSync);
+    window.addEventListener('focus', autoPullSync);
+    window.addEventListener('pageshow', autoPullSync);
 
     /* ---------- Các móc từ lõi app gọi sang ---------- */
     function lunaScheduleSync() {
@@ -6338,6 +6761,7 @@ service cloud.firestore {
         case 'auth/weak-password': return 'Mật khẩu hơi ngắn — Linh đặt ít nhất 6 ký tự nhé.';
         case 'auth/network-request-failed': return 'Mạng đang yếu nên chưa đăng nhập được. Linh kiểm tra kết nối rồi thử lại nhé.';
         case 'auth/too-many-requests': return 'Linh thử lại hơi nhiều lần, chờ một chút rồi thử lại nhé.';
+        case 'auth/unauthorized-domain': return 'Firebase chưa cho phép tên miền này đăng nhập. Linh vào Firebase console → Authentication → Settings → Authorized domains, thêm ngoclinhbiology310791-code.github.io và appassets.androidplatform.net nhé.';
         case 'auth/operation-not-allowed': return 'Kho sách chưa được bật trên Firebase (cần bật đăng nhập bằng Email/Mật khẩu). Linh bấm “Lần đầu dùng kho sách?” bên dưới để xem cách bật nhé.';
         default: return 'Chưa đăng nhập được (' + (code || 'lỗi lạ') + '). Linh thử lại sau ít phút nhé.';
       }
